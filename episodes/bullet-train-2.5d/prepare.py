@@ -37,5 +37,14 @@ s=s.replace('gl_FragColor = vec4(c,1.); }', '''vec2 uv=vP.xz/(max(vP.y,.08)+.15)
 s=s.replace('for (const c of clouds) c.quaternion.copy(camera.quaternion);','for (const c of clouds) c.visible = false;')
 # Supersampled render target edges, while keeping native output resolution.
 s=s.replace('const rtNd = new THREE.WebGLRenderTarget', 'rtColor.samples = 2;\nconst rtNd = new THREE.WebGLRenderTarget')
+# Portrait-safe captions, short phrases, high contrast, slightly left of Shorts controls.
+s=s.replace('const posY = H * captionYRatio;', 'const posY = H * captionYRatio; const captionX = W * .455;')
+s=s.replace('900 88px', '900 76px')
+s=s.replace('hudCtx.lineWidth = 11;', 'hudCtx.lineWidth = 10;')
+s=s.replace('hudCtx.strokeText(chunk.text, W / 2, posY);','''let size=76; while(hudCtx.measureText(chunk.text).width>W*.76 && size>48){size-=2;hudCtx.font="900 "+size+"px system-ui, sans-serif";}
+  hudCtx.strokeText(chunk.text, captionX, posY);''')
+s=s.replace("hudCtx.fillStyle = '#ffffff';\n  hudCtx.fillText(chunk.text, W / 2, posY);","hudCtx.fillStyle = chunk.emphasis ? '#ffe276' : '#ffffff';\n  hudCtx.fillText(chunk.text, captionX, posY);")
+# Reduced black outline and vignette, daylight balanced.
+s=s.replace('edge * 0.48','edge * 0.40')
 main.write_text(s)
-(p/'web'/'words.js').write_text('export const CHUNKS = [];\n')
+shutil.copyfile(here/'words.js',p/'web'/'words.js')

@@ -75,10 +75,10 @@ export function buildEpisode(M,P,add,tbox,box,scene,glowTexture){
   const tr=plant(g,name,x,z,5,true);tr.scale.setScalar(size*(.95+random()*.35));return tr;
  }
  function grass(g,x0,x1,z0,z1,count){
-  const density=Math.min(3900,Math.max(350,Math.round(count*.24)));
-  const positions=Array.from({length:density},()=>({x:x0+random()*(x1-x0),z:z0+random()*(z1-z0),s:.65+random()*.65,r:random()*6.283}));
+  const density=Math.min(4300,Math.max(350,Math.round(count*.25)));
+  const positions=Array.from({length:density},()=>({x:x0+random()*(x1-x0),z:z0+random()*(z1-z0),s:.65+random()*.55,r:random()*6.283}));
   for(const name of ['grass','tall-grass']){
-   const base=normalizedAsset(name,name==='grass'?.19:.33,true);base.updateMatrixWorld(true);
+   const base=normalizedAsset(name,name==='grass'?.115:.23,true);base.updateMatrixWorld(true);
    const instances=positions.filter((_,i)=>name==='grass'?i%3!==0:i%3===0);
    base.traverse(o=>{if(!o.isMesh)return;
     const im=new THREE.InstancedMesh(o.geometry,o.material,instances.length),obj=new THREE.Object3D(),matrix=new THREE.Matrix4();
@@ -86,7 +86,7 @@ export function buildEpisode(M,P,add,tbox,box,scene,glowTexture){
     im.instanceMatrix.needsUpdate=true;im.userData.ndSkip=true;im.castShadow=false;im.receiveShadow=true;g.add(im);
    });
   }
-  for(let i=0;i<Math.max(10,Math.floor(density/85));i++){const x=x0+random()*(x1-x0),z=z0+random()*(z1-z0);const a=plant(g,['fern','flowers','bush'][i%3],x,z,.24);a.scale.setScalar(.65+random()*.7);}
+  for(let i=0;i<Math.max(10,Math.floor(density/85));i++){const x=x0+random()*(x1-x0),z=z0+random()*(z1-z0);const a=plant(g,['fern','fern','bush'][i%3],x,z,.19);a.scale.setScalar(.65+random()*.7);}
  }
  function pebbleBed(g,x0,x1,z0,z1,n){const geo=new THREE.IcosahedronGeometry(1,1),im=new THREE.InstancedMesh(geo,stoneMat,n),d=new THREE.Object3D();for(let i=0;i<n;i++){d.position.set(x0+random()*(x1-x0),.09+random()*.04,z0+random()*(z1-z0));d.rotation.set(random()*3,random()*3,random()*3);d.scale.set(.045+random()*.09,.025+random()*.04,.045+random()*.09);d.updateMatrix();im.setMatrixAt(i,d.matrix);im.setColorAt(i,new THREE.Color(['#b2aa98','#8b8b83','#c6bdab','#817b71'][i%4]))}im.instanceMatrix.needsUpdate=true;im.userData.ndSkip=true;im.receiveShadow=true;g.add(im)}
  function house(g,x,z){const h=group(g);h.position.set(x,0,z);const wall=phong('#e7dec6',7),roofMat=phong('#475664',25);cub(h,0,.8,0,2.6,1.6,2.1,wall);
@@ -122,7 +122,7 @@ export function buildEpisode(M,P,add,tbox,box,scene,glowTexture){
   // Low layered shrubs along the woodland edge and track verge.
   for(let i=0;i<38;i++){const x=-28+i*1.5,z=-4.5-random()*4;const a=plant(g,i%4===0?'flowers':'bush',x,z,.55);a.scale.setScalar(.75+random()*.65);a.position.y=groundHeight(x,z)+.02;}
   for(let i=0;i<4;i++){const x=9+i*3.2,z=-12-i%2*2;const h=house(g,x,z);if(h)h.position.y=groundHeight(x,z);}
-  grass(g,-28,28,2.05,5.1,13500);grass(g,-28,28,-5,-1.95,8500);
+  grass(g,-38,38,2.0,4.0,18000);grass(g,-38,38,-5,-1.95,14000);
  }
  // Smooth aerodynamic train shells with curved windows and livery mapped to the geometry.
  const whiteBody=phong('#e9edf0',95,'#b5c5ce'), navy=phong('#174e78',80,'#8facbd'), glassMat=phong('#173749',105,'#8fbad1'), blackRubber=phong('#33383d',10), under=phong('#525b60',25,'#4e4e4e'), lightMat=new THREE.MeshBasicMaterial({color:'#fff1c5'});
@@ -156,11 +156,11 @@ export function buildEpisode(M,P,add,tbox,box,scene,glowTexture){
   a.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;const mats=Array.isArray(o.material)?o.material:[o.material];const cs=mats.map(m=>{const c=m.clone();if('metalness'in c)c.metalness=Math.min(.18,c.metalness);if('roughness'in c)c.roughness=Math.max(.31,c.roughness);if(c.transparent||c.alphaTest>0)o.userData.ndSkip=true;return c});o.material=Array.isArray(o.material)?cs:cs[0];});
   g.add(a);return g;
  }
- function bird(g){const root=group(g),teal=phong('#237fa0',42,'#71a9c2'),crown=phong('#218ba9',45,'#7db7d2'),orange=phong('#e78d36',14),white=phong('#f5e7d4',9),dark=phong('#263540',55,'#8eacbb');
+ function bird(g){const root=group(g),teal=phong('#167da7',12,'#273d47'),crown=phong('#249ec1',14,'#314b57'),orange=phong('#ed933b',7,'#423022'),white=phong('#f5e7d4',5,'#2c2721'),dark=phong('#263540',20,'#596970');
   sph(root,0,0,0,.48,.28,.29,teal,32);sph(root,.04,-.125,0,.38,.20,.25,orange,28);
   sph(root,.38,.17,0,.27,.25,.25,crown,32);sph(root,.41,.035,0,.22,.15,.23,orange,24);
   for(const z of [-.21,.21]){sph(root,.27,.045,z,.125,.084,.048,white,20);sph(root,.48,.23,z,.058,.068,.035,dark,24);sph(root,.49,.25,z*1.05,.018,.018,.015,white,12)}
-  const b=mesh(root,new THREE.ConeGeometry(.092,.64,24),dark,.80,.095,0);b.rotation.z=-Math.PI/2;
+  const b=mesh(root,new THREE.ConeGeometry(.076,.77,24),dark,.85,.095,0);b.rotation.z=-Math.PI/2;
   for(let i=0;i<5;i++){const tail=sph(root,-.48-i%2*.03,-.065,(i-2)*.044,.32,.034,.048,teal,18);tail.rotation.z=.10}
   // Individually sculpted feathers with layered coverts, not a solid wing blob.
   const wings=[];for(const sign of [-1,1]){const w=group(root);w.position.set(-.05,.09,sign*.18);
@@ -172,12 +172,12 @@ export function buildEpisode(M,P,add,tbox,box,scene,glowTexture){
   for(const sign of [-1,1]){const leg=branch(root,vec(-.1,-.22,sign*.095),vec(-.07,-.32,sign*.12),.018,.014,orange);for(let j=0;j<3;j++)branch(root,vec(-.07,-.32,sign*.12),vec(.02,-.325,sign*.12+(j-1)*.025),.012,.006,orange)}
   root.userData.wings=wings;return root;
  }
- function moveBird(b,w){b.position.set(...w.bird);b.rotation.z=w.pitch;b.userData.wings.forEach((v,i)=>v.rotation.x=(i===0?-1:1)*w.flap)}
+ function moveBird(b,w){b.position.set(...w.bird);b.rotation.z=w.pitch+.035*Math.sin(w.t*6);b.rotation.x=.12*Math.sin(w.t*3.1);b.userData.wings.forEach((v,i)=>{const sign=i===0?-1:1;v.rotation.x=sign*w.flap;v.rotation.y=sign*.12*Math.sin(w.t*24+.6);v.rotation.z=.08*Math.sin(w.t*24+.5);});}
  const rail=groups.rail=group(scene,'rail');landscape(rail);
  cub(rail,0,.02,0,100,.18,2.7,stoneMat);pebbleBed(rail,-28,28,-1.55,1.55,9000);for(let i=-38;i<=38;i++)cub(rail,i*.65,.12,0,.18,.13,2.22,M.beam);
  for(const z of [-.78,.78]){cub(rail,0,.225,z,100,.13,.055,under);cub(rail,0,.17,z,100,.045,.18,under);cub(rail,0,.305,z,100,.055,.12,phong('#bdc6c9',100,'#eeeeee'));}
- for(let i=0;i<9;i++){const x=-27+i*7;cylinder(rail,x,2.5,-2.0,.07,5,palette.steel);cub(rail,x,4.7,-.9,.10,.10,2.3,palette.steel)}
- cub(rail,0,4.7,0,95,.04,.04,palette.dark);
+ for(let i=0;i<9;i++){const x=-31+i*8;cylinder(rail,x,2.5,-2.9,.055,5,palette.steel);cub(rail,x,4.7,-1.45,.07,.07,2.9,palette.steel)}
+ cub(rail,0,4.7,0,110,.022,.022,palette.dark);
  // Tunnel portal: actual segmented arch with open bore, long dark lining.
  const portalX=-5.3, archR=2.3, cy=1.05;
  for(let j=0;j<17;j++){const a=j*Math.PI/16;const o=cub(rail,portalX,cy+archR*Math.sin(a),archR*Math.cos(a),.75,.58,.57,M.stone);o.rotation.x=-a;}
@@ -186,11 +186,14 @@ export function buildEpisode(M,P,add,tbox,box,scene,glowTexture){
  for(const z of [-3.6,3.6]){const hill=sph(rail,-13,-.4,z,10,5.5,3.8,earth,32);hill.castShadow=false;}
  cub(rail,-13,4.1,0,15,2.3,5.4,earth);for(const z of [-3.05,3.05]){cub(rail,portalX,.95,z,.8,1.9,1.1,stoneMat);cub(rail,portalX,2.0,z,.94,.18,1.2,stoneMat)}for(let j=0;j<5;j++){cub(rail,portalX-.08,3.76+j*.18,0,.84,.16,4.9-j*.18,stoneMat)}
  // Keep camera-side railway verge clear: no tall objects between camera and train.
- for(let j=0;j<10;j++){const x=-3+j*1.7;cub(rail,x,.38,5.2,.11,.76,.11,barkMat);cub(rail,x,.65,5.2,1.7,.09,.10,barkMat)}
- const oldTrain=train(rail,false),newTrain=train(rail,true),heroBird=bird(rail);
+ // Open camera-side verge for portrait framing; the fence is on the far side.
+ for(let j=0;j<30;j++){const x=-25+j*1.7;cub(rail,x,.38,-4.3,.09,.76,.09,barkMat);cub(rail,x,.65,-4.3,1.7,.075,.08,barkMat)}
+ const oldTrain=train(rail,false),newTrain=train(rail,true),heroBird=bird(rail);heroBird.scale.setScalar(.78);
  const waveMat=new THREE.MeshBasicMaterial({color:'#d7f0ff',transparent:true,opacity:.35,depthWrite:false,side:THREE.DoubleSide});
  const waves=[];for(let i=0;i<4;i++){const m=waveMat.clone();const o=ring(rail,0,1.2,0,1,.022,m);o.userData.ndSkip=true;waves.push(o)}
  // Engineering workshop: physical models, wind tunnel, plotted traces.
+ const air=group(rail,'wind-streams');const airM=new THREE.MeshBasicMaterial({color:'#e4f6ff',transparent:true,opacity:.36,depthWrite:false});const streaks=[];
+ for(let i=0;i<15;i++){const o=mesh(air,new THREE.CylinderGeometry(.013,.003,1,6),airM);o.rotation.z=Math.PI/2;o.userData.ndSkip=true;o.castShadow=false;streaks.push(o);}
  const lab=groups.lab=group(scene,'lab');ground(lab,18,15,M.plank);cub(lab,0,3,-4.8,18,6,.2,phong('#e6dfc9',5));for(const x of [-5,5]){cub(lab,x,2.8,-4.62,3.3,2.7,.12,phong('#a3cedb',35,'#eeeeee'));for(let j=-1;j<=1;j++)cub(lab,x+j*1.1,2.8,-4.52,.07,2.7,.09,palette.steel);for(let j=-1;j<=1;j++)cub(lab,x,2.8+j*.9,-4.51,3.3,.07,.08,palette.steel)}
  for(let i=-6;i<=6;i+=3){cub(lab,i,3,-4.6,.14,6,.18,M.beam);cub(lab,i,5,-2, .14,.18,5,M.beam)}
  const desk=cub(lab,0,.83,0,5.1,.2,2.1,M.wood);for(const x of [-2.25,2.25])for(const z of [-.85,.85])cub(lab,x,.37,z,.15,.75,.15,M.beam);
@@ -217,20 +220,24 @@ export function buildEpisode(M,P,add,tbox,box,scene,glowTexture){
  for(let i=0;i<17;i++)tree(river,-14+i*1.8,-11-random()*4,1.4+random()*.6,false);
  for(let i=0;i<21;i++){const a=plant(river,i%3===0?'fern':'bush',-11+i*1.1,-4.7-random()*1.5,.55);a.scale.setScalar(.8+random()*.6);}
  // Keep river camera-side bank clear of tall plants.
- const rb=bird(river);const perch=mesh(river,new THREE.CylinderGeometry(.075,.12,1.8,9),palette.trunk,1.15,.85,-.3);perch.rotation.z=-.15;
+ const rb=bird(river);rb.scale.setScalar(.88);const perch=mesh(river,new THREE.CylinderGeometry(.075,.12,1.8,9),palette.trunk,1.15,.85,-.3);perch.rotation.z=-.15;
  const rippleMat=new THREE.MeshBasicMaterial({color:'#d2f3e9',transparent:true,opacity:.7,depthWrite:false});
  const ripples=[];for(let i=0;i<4;i++){const r=mesh(river,new THREE.TorusGeometry(1,.018,5,32),rippleMat.clone(),1.6,.105,-.35);r.rotation.x=Math.PI/2;r.userData.ndSkip=true;ripples.push(r)}
+ const spray=group(river,'water-spray');const sprayMat=phong('#a3e6ee',32,'#bdeeff');const drops=[];for(let i=0;i<22;i++){const d=sph(spray,0,0,0,.026,.043,.026,sprayMat,10);d.castShadow=false;drops.push(d);}
  const fish=group(river);sph(fish,0,0,0,.23,.08,.08,palette.steel);const ft=mesh(fish,new THREE.ConeGeometry(.10,.18,3),palette.steel,-.25,0,0);ft.rotation.z=-Math.PI/2;
  function update(S,f){const w=worldAt(f);windTime.value=w.t;Object.entries(groups).forEach(([name,g])=>g.visible=name===S.set);
   if(S.set==='rail'){
    oldTrain.visible=!w.long;newTrain.visible=w.long;oldTrain.position.x=newTrain.position.x=w.trainX;
    heroBird.visible=S.id==='hook'||S.id==='final';moveBird(heroBird,w);
+   air.visible=S.id==='speed'||S.id==='pressure'||S.id==='quiet'||S.id==='final';air.position.set(w.trainX,0,0);
+   streaks.forEach((o,i)=>{const p=((w.t*1.45+i*.137)%1);o.position.set(4.3-p*8.6,.72+(i%5)*.24,((i%2)?1:-1)*(.98+Math.floor(i/5)*.21));o.scale.set(1,.32+Math.sin(Math.PI*p)*1.5,1);});
    waves.forEach((o,i)=>{const p=w.burst-i*.13;o.visible=w.burst>=0&&p>=0&&p<1;if(o.visible){o.position.x=S.id==='pressure'?w.trainX+1.8+p*1.5:portalX+Math.max(0,p)*9;const k=(S.id==='quiet'?.75:1)+p*(S.id==='quiet'?.5:3.3);o.scale.set(1,k,k);o.material.opacity=(1-p)*(S.id==='quiet'?.08:.42)}});
   }
   if(S.set==='lab'){shortModel.visible=S.id!=='design'||w.u<.42;longModel.visible=S.id==='design'&&w.u>=.42;fan.rotation.x=w.t*17;
    flows.forEach((o,i)=>{o.position.x=2.3-((w.t*(S.id==='fail'?3.2:1.7)+i*.55)%4);o.position.y=1.35+.19*Math.floor(i/4);o.visible=S.id!=='design'||w.u>.5;});
   }
   if(S.set==='river'){waterU.time.value=w.t;moveBird(rb,w);perch.visible=S.id==='watch';fish.position.set(w.bird[0]+.73,w.bird[1]+.05,w.bird[2]);fish.visible=(S.id==='dive'&&w.u>.77)||S.id==='beak';
+   spray.visible=S.id==='dive'&&w.u>.60&&w.u<.87;const st=Math.max(0,Math.min(1,(w.u-.60)/.27));drops.forEach((d,i)=>{const a=i*2.399,rad=(.15+(i%5)*.065)*st;d.position.set(1.6+Math.cos(a)*rad,.09+Math.sin(Math.PI*st)*(.14+(i%6)*.075),-.35+Math.sin(a)*rad);d.scale.setScalar(1-st*.75);});
    ripples.forEach((r,i)=>{const p=(S.id==='dive'?w.u-.63:S.id==='beak'?w.u+.1:-1)*2-i*.16;r.visible=p>=0&&p<1;if(r.visible){r.scale.setScalar(.1+p*1.0);r.material.opacity=(1-p)*.65;}});
   }
  }

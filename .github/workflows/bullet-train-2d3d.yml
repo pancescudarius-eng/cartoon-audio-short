@@ -40,7 +40,7 @@ jobs:
       - name: Test every scene and render moving opening
         working-directory: ${{ runner.temp }}/short
         run: |
-          node render.mjs stills "30,220,440,575,705,870,1045,1170,1300,1430,1565,1750"
+          node render.mjs stills "5,45,115,220,292,440,575,705,765,870,955,1045,1170,1300,1410,1460,1565,1750"
           python sheet.py stills out/contact.jpg 4
           node render.mjs frames "0-89" 1 0.94
           ffmpeg -v error -y -framerate 30 -i frames/f%04d.jpg -c:v libx264 -pix_fmt yuv420p -crf 18 -movflags +faststart out/opening.mp4
@@ -54,7 +54,7 @@ jobs:
     if: (github.event_name == 'workflow_dispatch' && inputs.full) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[render-full]'))
     needs: preview
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:

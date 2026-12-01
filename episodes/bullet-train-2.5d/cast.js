@@ -22,6 +22,7 @@ export function drawEngineer(p,o={}) {
  if(pose==='think'&&s===1){elbow=[390,615];end=[349,477]}
  if(pose==='watch'){elbow=[300+s*97,530];end=[300+s*47,404]}
  if(pose==='cheer'){elbow=[300+s*128,510];end=[300+s*136,386]}
+ const gesture=o.gesture||0;end=[end[0]+s*gesture*7,end[1]+gesture*(pose==='idle'?13:19)];elbow=[elbow[0]+s*gesture*5,elbow[1]+gesture*7];
  line([[300+s*60,520],elbow,end],19,ink);line([[300+s*60,520],elbow],12,shirt);ellipse(end[0],end[1],16,18,skin,6);
  if(pose==='point'&&s===1)line([end,[end[0]+34,end[1]-7]],7,ink);
  };hand(-1);hand(1);
