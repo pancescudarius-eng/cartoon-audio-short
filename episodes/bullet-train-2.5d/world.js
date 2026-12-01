@@ -52,7 +52,11 @@ export function buildEpisode(M,P,add,tbox,box,scene,glowTexture){
   if(sz.y<=0)throw Error('Empty model '+name);
   const group0=new THREE.Group(),scale=targetHeight/sz.y;
   a.position.x-=center.x;a.position.z-=center.z;a.position.y-=b.min.y;
-  group0.add(a);group0.scale.setScalar(scale);group0.updateMatrixWorld(true);
+  // The outer transform is reserved for placement and artistic size variation.
+  // Never overwrite the normalization scale on an imported model.
+  const unit=new THREE.Group();unit.add(a);unit.scale.setScalar(scale);group0.add(unit);group0.updateMatrixWorld(true);
+  const height=new THREE.Box3().setFromObject(group0).getSize(new THREE.Vector3()).y;
+  if(Math.abs(height-targetHeight)>Math.max(.001,targetHeight*.01))throw Error('Asset height mismatch: '+name+' '+height+' expected '+targetHeight);
   a.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;
    const mats=Array.isArray(o.material)?o.material:[o.material];
    const copies=mats.map(m=>{const c=m.clone();if(c.map)c.map.anisotropy=8;if('metalness'in c)c.metalness*=.35;if('roughness'in c)c.roughness=Math.max(c.roughness,.6);
@@ -82,7 +86,7 @@ export function buildEpisode(M,P,add,tbox,box,scene,glowTexture){
     im.instanceMatrix.needsUpdate=true;im.userData.ndSkip=true;im.castShadow=false;im.receiveShadow=true;g.add(im);
    });
   }
-  for(let i=0;i<Math.max(10,Math.floor(density/85));i++){const x=x0+random()*(x1-x0),z=z0+random()*(z1-z0);const a=plant(g,['fern','flowers','bush'][i%3],x,z,.35);a.scale.setScalar(.65+random()*1.2);}
+  for(let i=0;i<Math.max(10,Math.floor(density/85));i++){const x=x0+random()*(x1-x0),z=z0+random()*(z1-z0);const a=plant(g,['fern','flowers','bush'][i%3],x,z,.24);a.scale.setScalar(.65+random()*.7);}
  }
  function pebbleBed(g,x0,x1,z0,z1,n){const geo=new THREE.IcosahedronGeometry(1,1),im=new THREE.InstancedMesh(geo,stoneMat,n),d=new THREE.Object3D();for(let i=0;i<n;i++){d.position.set(x0+random()*(x1-x0),.09+random()*.04,z0+random()*(z1-z0));d.rotation.set(random()*3,random()*3,random()*3);d.scale.set(.045+random()*.09,.025+random()*.04,.045+random()*.09);d.updateMatrix();im.setMatrixAt(i,d.matrix);im.setColorAt(i,new THREE.Color(['#b2aa98','#8b8b83','#c6bdab','#817b71'][i%4]))}im.instanceMatrix.needsUpdate=true;im.userData.ndSkip=true;im.receiveShadow=true;g.add(im)}
  function house(g,x,z){const h=group(g);h.position.set(x,0,z);const wall=phong('#e7dec6',7),roofMat=phong('#475664',25);cub(h,0,.8,0,2.6,1.6,2.1,wall);
@@ -116,7 +120,7 @@ export function buildEpisode(M,P,add,tbox,box,scene,glowTexture){
   for(let i=0;i<55;i++){const x=-57+i*2.15,z=-20-random()*14;const t=tree(g,x,z,.95+random()*.6,false);t.position.y=groundHeight(x,z);}
   for(let i=0;i<21;i++){const x=-25+i*2.55,z=-8-random()*7;const t=tree(g,x,z,1.05+random()*.55,i%4===0);t.position.y=groundHeight(x,z);}
   // Low layered shrubs along the woodland edge and track verge.
-  for(let i=0;i<38;i++){const x=-28+i*1.5,z=-4.5-random()*4;const a=plant(g,i%4===0?'flowers':'bush',x,z,.7);a.scale.setScalar(.75+random()*1.1);a.position.y=groundHeight(x,z)+.02;}
+  for(let i=0;i<38;i++){const x=-28+i*1.5,z=-4.5-random()*4;const a=plant(g,i%4===0?'flowers':'bush',x,z,.55);a.scale.setScalar(.75+random()*.65);a.position.y=groundHeight(x,z)+.02;}
   for(let i=0;i<4;i++){const x=9+i*3.2,z=-12-i%2*2;const h=house(g,x,z);if(h)h.position.y=groundHeight(x,z);}
   grass(g,-28,28,2.05,5.1,13500);grass(g,-28,28,-5,-1.95,8500);
  }
@@ -181,7 +185,7 @@ export function buildEpisode(M,P,add,tbox,box,scene,glowTexture){
  for(let j=0;j<12;j++){const a=(j+.5)*Math.PI/12;const o=cub(rail,portalX-6,cy+archR*Math.sin(a),archR*Math.cos(a),12,.64,.65,palette.dark);o.rotation.x=-a;}
  for(const z of [-3.6,3.6]){const hill=sph(rail,-13,-.4,z,10,5.5,3.8,earth,32);hill.castShadow=false;}
  cub(rail,-13,4.1,0,15,2.3,5.4,earth);for(const z of [-3.05,3.05]){cub(rail,portalX,.95,z,.8,1.9,1.1,stoneMat);cub(rail,portalX,2.0,z,.94,.18,1.2,stoneMat)}for(let j=0;j<5;j++){cub(rail,portalX-.08,3.76+j*.18,0,.84,.16,4.9-j*.18,stoneMat)}
- for(let j=0;j<6;j++){const z=5.8+random()*2;tree(rail,-18+j*2,z,.88,j%3===0)}
+ // Keep camera-side railway verge clear: no tall objects between camera and train.
  for(let j=0;j<10;j++){const x=-3+j*1.7;cub(rail,x,.38,5.2,.11,.76,.11,barkMat);cub(rail,x,.65,5.2,1.7,.09,.10,barkMat)}
  const oldTrain=train(rail,false),newTrain=train(rail,true),heroBird=bird(rail);
  const waveMat=new THREE.MeshBasicMaterial({color:'#d7f0ff',transparent:true,opacity:.35,depthWrite:false,side:THREE.DoubleSide});
@@ -211,8 +215,8 @@ export function buildEpisode(M,P,add,tbox,box,scene,glowTexture){
  for(let i=0;i<32;i++){const x=-12+i*.78;for(const z of [-3.65,.02]){const a=plant(river,'rock',x,z+(random()-.5)*.24,.36,false);a.scale.setScalar(.65+random()*.65);a.rotation.y=random()*6.28;}}
  for(let i=0;i<18;i++)tree(river,-13+i*1.55,-6-random()*3,1.3+random()*.6,i%3===0);
  for(let i=0;i<17;i++)tree(river,-14+i*1.8,-11-random()*4,1.4+random()*.6,false);
- for(let i=0;i<21;i++){const a=plant(river,i%3===0?'fern':'bush',-11+i*1.1,-4.7-random()*1.5,.7);a.scale.setScalar(.8+random()*1.1);}
- for(const x of [-15,15])tree(river,x,9,.85,true);
+ for(let i=0;i<21;i++){const a=plant(river,i%3===0?'fern':'bush',-11+i*1.1,-4.7-random()*1.5,.55);a.scale.setScalar(.8+random()*.6);}
+ // Keep river camera-side bank clear of tall plants.
  const rb=bird(river);const perch=mesh(river,new THREE.CylinderGeometry(.075,.12,1.8,9),palette.trunk,1.15,.85,-.3);perch.rotation.z=-.15;
  const rippleMat=new THREE.MeshBasicMaterial({color:'#d2f3e9',transparent:true,opacity:.7,depthWrite:false});
  const ripples=[];for(let i=0;i<4;i++){const r=mesh(river,new THREE.TorusGeometry(1,.018,5,32),rippleMat.clone(),1.6,.105,-.35);r.rotation.x=Math.PI/2;r.userData.ndSkip=true;ripples.push(r)}
