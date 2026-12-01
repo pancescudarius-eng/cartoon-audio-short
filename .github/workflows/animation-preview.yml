@@ -23,7 +23,9 @@ jobs:
           npm install -g playwright@1.51.1
           playwright install --with-deps chromium
       - name: Set up example
-        run: bash kit/tools/setup.sh "$RUNNER_TEMP/short"
+        run: |
+          bash kit/tools/setup.sh "$RUNNER_TEMP/short"
+          cp kit/example/preview/story.js "$RUNNER_TEMP/short/web/story.js"
       - name: Render one second and inspect key frames
         working-directory: ${{ runner.temp }}/short
         run: |
