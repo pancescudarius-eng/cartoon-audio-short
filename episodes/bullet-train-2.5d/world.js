@@ -19,7 +19,7 @@ export function buildEpisode(M,P,add,tbox,box,scene,glowTexture){
  const soilMap=canvasTexture(512,(c,n)=>{c.fillStyle='#80965b';c.fillRect(0,0,n,n);for(let i=0;i<20000;i++){const x=random()*n,y=random()*n,a=random();c.fillStyle=a<.3?'#5c793d':a<.55?'#a1aa68':a<.8?'#748b4a':'#b0a37b';c.globalAlpha=.16+random()*.27;c.fillRect(x,y,1+random()*5,1+random()*4)}c.globalAlpha=1;for(let i=0;i<900;i++){c.strokeStyle=i%2?'#596e3c':'#b3c274';c.lineWidth=.6;c.beginPath();const x=random()*n,y=random()*n;c.moveTo(x,y);c.lineTo(x+random()*4-2,y-2-random()*5);c.stroke()}});
  const rockMap=canvasTexture(512,(c,n)=>{c.fillStyle='#a5a095';c.fillRect(0,0,n,n);for(let i=0;i<20000;i++){const a=120+Math.floor(random()*75);c.fillStyle='rgba('+a+','+(a-3)+','+(a-9)+',.32)';c.fillRect(random()*n,random()*n,1+random()*7,1+random()*5)}for(let i=0;i<45;i++){c.strokeStyle='rgba(77,74,65,.19)';c.beginPath();const x=random()*n,y=random()*n;c.moveTo(x,y);c.lineTo(x+random()*50,y+random()*17);c.lineTo(x+random()*80,y+random()*25);c.stroke()}});
  const barkMap=canvasTexture(256,(c,n)=>{c.fillStyle='#816449';c.fillRect(0,0,n,n);for(let j=0;j<180;j++){let x=random()*n;c.strokeStyle=j%3===0?'#ab8b63':j%3===1?'#514332':'#6d543b';c.lineWidth=.5+random()*3;c.beginPath();c.moveTo(x,0);for(let y=0;y<=n;y+=16){x+=random()*5-2.5;c.lineTo(x,y)}c.stroke()}});
- const earth=new THREE.MeshPhongMaterial({map:soilMap,color:'#ffffff',shininess:1,specular:'#111111'});soilMap.repeat.set(28,20);
+ const earth=new THREE.MeshPhongMaterial({map:soilMap,color:'#ffffff',shininess:1,specular:'#111111'});soilMap.repeat.set(52,40);
  const stoneMat=new THREE.MeshPhongMaterial({map:rockMap,color:'#d5d1c5',shininess:8,specular:'#242424'});
  const barkMat=new THREE.MeshPhongMaterial({map:barkMap,color:'#e8d1ae',shininess:2});
  const leafMat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
@@ -66,13 +66,13 @@ export function buildEpisode(M,P,add,tbox,box,scene,glowTexture){
   const a=normalizedAsset(name,height,wind).clone(true);a.position.set(x,.03,z);a.rotation.y=random()*6.283;g.add(a);return a;
  }
  function tree(g,x,z,size=1,pink=false){
-  const choices=['tree-a','tree-b','tree-c','twisted','pine'];
+  const choices=['tree-a','tree-b','tree-c','tree-b','pine'];
   const name=choices[Math.floor(random()*choices.length)];
-  return plant(g,name,x,z,(4.5+random()*1.5)*size,true);
+  const tr=plant(g,name,x,z,5,true);tr.scale.setScalar(size*(.95+random()*.35));return tr;
  }
  function grass(g,x0,x1,z0,z1,count){
-  const density=Math.min(1750,Math.max(300,Math.round(count*.115)));
-  const positions=Array.from({length:density},()=>({x:x0+random()*(x1-x0),z:z0+random()*(z1-z0),s:.65+random()*.85,r:random()*6.283}));
+  const density=Math.min(3900,Math.max(350,Math.round(count*.24)));
+  const positions=Array.from({length:density},()=>({x:x0+random()*(x1-x0),z:z0+random()*(z1-z0),s:.65+random()*.65,r:random()*6.283}));
   for(const name of ['grass','tall-grass']){
    const base=normalizedAsset(name,name==='grass'?.19:.33,true);base.updateMatrixWorld(true);
    const instances=positions.filter((_,i)=>name==='grass'?i%3!==0:i%3===0);
@@ -82,7 +82,7 @@ export function buildEpisode(M,P,add,tbox,box,scene,glowTexture){
     im.instanceMatrix.needsUpdate=true;im.userData.ndSkip=true;im.castShadow=false;im.receiveShadow=true;g.add(im);
    });
   }
-  for(let i=0;i<Math.max(10,Math.floor(density/55));i++){const x=x0+random()*(x1-x0),z=z0+random()*(z1-z0);plant(g,['fern','flowers','bush'][i%3],x,z,.21+random()*.37);}
+  for(let i=0;i<Math.max(10,Math.floor(density/85));i++){const x=x0+random()*(x1-x0),z=z0+random()*(z1-z0);const a=plant(g,['fern','flowers','bush'][i%3],x,z,.35);a.scale.setScalar(.65+random()*1.2);}
  }
  function pebbleBed(g,x0,x1,z0,z1,n){const geo=new THREE.IcosahedronGeometry(1,1),im=new THREE.InstancedMesh(geo,stoneMat,n),d=new THREE.Object3D();for(let i=0;i<n;i++){d.position.set(x0+random()*(x1-x0),.09+random()*.04,z0+random()*(z1-z0));d.rotation.set(random()*3,random()*3,random()*3);d.scale.set(.045+random()*.09,.025+random()*.04,.045+random()*.09);d.updateMatrix();im.setMatrixAt(i,d.matrix);im.setColorAt(i,new THREE.Color(['#b2aa98','#8b8b83','#c6bdab','#817b71'][i%4]))}im.instanceMatrix.needsUpdate=true;im.userData.ndSkip=true;im.receiveShadow=true;g.add(im)}
  function house(g,x,z){const h=group(g);h.position.set(x,0,z);const wall=phong('#e7dec6',7),roofMat=phong('#475664',25);cub(h,0,.8,0,2.6,1.6,2.1,wall);
@@ -91,17 +91,33 @@ export function buildEpisode(M,P,add,tbox,box,scene,glowTexture){
   cub(h,.52,.56,1.08,.57,1.12,.10,barkMat);cub(h,-.57,.96,1.08,.78,.62,.08,palette.dark);cub(h,-.57,.96,1.13,.68,.52,.035,phong('#89bccb',60,'#cccccc'));
   for(let i=0;i<3;i++)cub(h,-.81+i*.24,.96,1.17,.035,.56,.035,barkMat);cub(h,-.57,.96,1.17,.72,.035,.035,barkMat);cub(h,-.57,.61,1.14,.91,.08,.23,barkMat)
  }
- function landscape(g){ground(g,130,100,earth);
-  for(let i=0;i<12;i++){const x=-55+i*10,z=-26-random()*15;const h=5+random()*9;const o=sph(g,x,-2,z,12+random()*5,h,11,phong(['#74965b','#8aa76b','#658e65','#a0b887'][i%4],2),32);o.scale.y=h}
+ // Contiguous rolling terrain with painted color variation, instead of intersecting primitive hills.
+ const smooth=(x)=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+ function groundHeight(x,z){
+  const u=Math.max(0,-z-7),v=smooth(u/19);
+  return v*(1.9+1.6*Math.sin(x*.085+z*.051)+1.15*Math.cos(x*.17-z*.092)+.56*Math.sin(x*.29+z*.16))+Math.max(0,u-24)*.065;
+ }
+ function terrain(g){
+  const geo=new THREE.PlaneGeometry(130,100,150,116);geo.rotateX(-Math.PI/2);
+  const a=geo.attributes.position,cols=[];for(let i=0;i<a.count;i++){const x=a.getX(i),z=a.getZ(i)-11,y=groundHeight(x,z);a.setXYZ(i,x,y-.015,z);
+   const patch=.5+.24*Math.sin(x*.48+Math.sin(z*.39)*1.6)+.17*Math.cos(z*.67+x*.12);
+   const c=new THREE.Color('#a9c27b').lerp(new THREE.Color('#e0d7a1'),Math.max(0,Math.min(1,patch*.75)));
+   c.multiplyScalar(.9+.13*Math.cos(x*.13-z*.31));cols.push(c.r,c.g,c.b);}
+  geo.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));geo.computeVertexNormals();
+  const tm=earth.clone();tm.vertexColors=true;const m=mesh(g,geo,tm);m.castShadow=false;return m;
+ }
+ function landscape(g){terrain(g);
   // Layered distant mountain with irregular ridgeline and snowy summit.
   const peak=group(g);peak.position.set(-15,-2,-67);
   const n=64,verts=[],inds=[];for(let j=0;j<=30;j++){const u=j/30,h=u*29;for(let k=0;k<n;k++){const a=k/n*6.283,r=(1-u)**.75*24*(1+.07*Math.sin(a*7+u*5)+.055*Math.cos(a*11-u*7));verts.push(r*Math.cos(a),h,r*Math.sin(a))}}for(let j=0;j<30;j++)for(let k=0;k<n;k++){const a=j*n+k,b=j*n+(k+1)%n;inds.push(a,b,a+n,b,b+n,a+n)}
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setIndex(inds);geo.computeVertexNormals();const colors=[];for(let j=0;j<=30;j++)for(let k=0;k<n;k++){const snow=j>22+2*Math.sin(k*.39);const c=new THREE.Color(snow?'#eaf0ef':'#829eaa');colors.push(c.r,c.g,c.b)}geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));mesh(peak,geo,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}));
   // Low forested horizon: layered irregular canopy silhouettes at varied depths.
   // Multi-depth forest made of the same authored tree assets, not spheres.
-  for(let i=0;i<38;i++)tree(g,-56+i*3.1,-19-random()*15,.7+random()*.45,false);
-  for(let i=0;i<15;i++)tree(g,-23+i*3.1,-7-random()*8,.75+random()*.4,i%4===0);
-  for(let i=0;i<5;i++)house(g,7+i*3.2,-13-i%2*2);
+  for(let i=0;i<55;i++){const x=-57+i*2.15,z=-20-random()*14;const t=tree(g,x,z,.95+random()*.6,false);t.position.y=groundHeight(x,z);}
+  for(let i=0;i<21;i++){const x=-25+i*2.55,z=-8-random()*7;const t=tree(g,x,z,1.05+random()*.55,i%4===0);t.position.y=groundHeight(x,z);}
+  // Low layered shrubs along the woodland edge and track verge.
+  for(let i=0;i<38;i++){const x=-28+i*1.5,z=-4.5-random()*4;const a=plant(g,i%4===0?'flowers':'bush',x,z,.7);a.scale.setScalar(.75+random()*1.1);a.position.y=groundHeight(x,z)+.02;}
+  for(let i=0;i<4;i++){const x=9+i*3.2,z=-12-i%2*2;const h=house(g,x,z);if(h)h.position.y=groundHeight(x,z);}
   grass(g,-28,28,2.05,5.1,13500);grass(g,-28,28,-5,-1.95,8500);
  }
  // Smooth aerodynamic train shells with curved windows and livery mapped to the geometry.
@@ -163,7 +179,7 @@ export function buildEpisode(M,P,add,tbox,box,scene,glowTexture){
  for(let j=0;j<17;j++){const a=j*Math.PI/16;const o=cub(rail,portalX,cy+archR*Math.sin(a),archR*Math.cos(a),.75,.58,.57,M.stone);o.rotation.x=-a;}
  for(const z of [-2.27,2.27]){cub(rail,portalX,.55,z,.85,1.05,.75,M.stone);cub(rail,portalX-6,.55,z,12,1.08,.55,palette.dark)}
  for(let j=0;j<12;j++){const a=(j+.5)*Math.PI/12;const o=cub(rail,portalX-6,cy+archR*Math.sin(a),archR*Math.cos(a),12,.64,.65,palette.dark);o.rotation.x=-a;}
- for(const z of [-3.6,3.6])sph(rail,-13,-.4,z,10,5.5,3.8,earth,32);
+ for(const z of [-3.6,3.6]){const hill=sph(rail,-13,-.4,z,10,5.5,3.8,earth,32);hill.castShadow=false;}
  cub(rail,-13,4.1,0,15,2.3,5.4,earth);for(const z of [-3.05,3.05]){cub(rail,portalX,.95,z,.8,1.9,1.1,stoneMat);cub(rail,portalX,2.0,z,.94,.18,1.2,stoneMat)}for(let j=0;j<5;j++){cub(rail,portalX-.08,3.76+j*.18,0,.84,.16,4.9-j*.18,stoneMat)}
  for(let j=0;j<6;j++){const z=5.8+random()*2;tree(rail,-18+j*2,z,.88,j%3===0)}
  for(let j=0;j<10;j++){const x=-3+j*1.7;cub(rail,x,.38,5.2,.11,.76,.11,barkMat);cub(rail,x,.65,5.2,1.7,.09,.10,barkMat)}
@@ -192,8 +208,10 @@ export function buildEpisode(M,P,add,tbox,box,scene,glowTexture){
  // Stream with actual 3D terrain, pebble beds, moving ripple geometry.
  const river=groups.river=group(scene,'river');ground(river,50,45,earth);grass(river,-11,11,.05,3.7,10000);grass(river,-11,11,-7,-3.75,8000);
  const waterU={time:{value:0}};const water=new THREE.ShaderMaterial({uniforms:waterU,vertexShader:`varying vec3 wp;void main(){wp=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`uniform float time;varying vec3 wp;void main(){vec2 p=wp.xz;float a=sin(p.x*11.+p.y*7.+time*2.);float b=sin(p.x*4.-p.y*14.+time*1.4);float c=sin(p.x*19.+p.y*23.-time*2.8);float f=pow(max(0.,(a+b+c)*.333),3.);float fine=pow(max(0.,sin(p.x*39.+p.y*23.+time*2.)*sin(p.x*16.-p.y*41.+time)),9.);float bank=smoothstep(.85,1.8,abs(p.y+1.8));vec3 col=mix(vec3(.045,.27,.30),vec3(.11,.42,.38),bank);col+=vec3(.17,.24,.21)*f+vec3(.09,.13,.12)*fine;col+=.018*sin(p.x*2.+time);gl_FragColor=vec4(col,1.);}`});const waterPlane=mesh(river,new THREE.PlaneGeometry(33,3.6),water,0,.092,-1.8);waterPlane.rotation.x=-Math.PI/2;waterPlane.receiveShadow=false;
- for(let i=0;i<24;i++){const x=-11+i*.95;for(const z of [-3.65,.02])sph(river,x,.13,z,.28+random()*.23,.17+random()*.13,.3,stoneMat,18)}
- for(let i=0;i<12;i++)tree(river,-10+i*2,-6-random()*2,1.1+random()*.7,i%3===0);
+ for(let i=0;i<32;i++){const x=-12+i*.78;for(const z of [-3.65,.02]){const a=plant(river,'rock',x,z+(random()-.5)*.24,.36,false);a.scale.setScalar(.65+random()*.65);a.rotation.y=random()*6.28;}}
+ for(let i=0;i<18;i++)tree(river,-13+i*1.55,-6-random()*3,1.3+random()*.6,i%3===0);
+ for(let i=0;i<17;i++)tree(river,-14+i*1.8,-11-random()*4,1.4+random()*.6,false);
+ for(let i=0;i<21;i++){const a=plant(river,i%3===0?'fern':'bush',-11+i*1.1,-4.7-random()*1.5,.7);a.scale.setScalar(.8+random()*1.1);}
  for(const x of [-15,15])tree(river,x,9,.85,true);
  const rb=bird(river);const perch=mesh(river,new THREE.CylinderGeometry(.075,.12,1.8,9),palette.trunk,1.15,.85,-.3);perch.rotation.z=-.15;
  const rippleMat=new THREE.MeshBasicMaterial({color:'#d2f3e9',transparent:true,opacity:.7,depthWrite:false});
