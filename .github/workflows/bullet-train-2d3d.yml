@@ -1,0 +1,117 @@
+name: Bullet Train - 2.5D render
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'episodes/bullet-train-2.5d/**'
+      - '.github/workflows/bullet-train-2d3d.yml'
+  workflow_dispatch:
+    inputs:
+      full:
+        description: Render complete 62-second animation after preview
+        required: true
+        default: true
+        type: boolean
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install
+        run: |
+          python -m pip install numpy Pillow
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          npm install -g playwright@1.51.1
+          playwright install --with-deps chromium
+      - name: Prepare original engine
+        run: |
+          bash kit/tools/setup.sh "$RUNNER_TEMP/short"
+          python episodes/bullet-train-2.5d/prepare.py "$RUNNER_TEMP/short"
+      - name: Test every scene and render moving opening
+        working-directory: ${{ runner.temp }}/short
+        run: |
+          node render.mjs stills "30,220,440,575,705,870,1045,1170,1300,1430,1565,1750"
+          python sheet.py stills out/contact.jpg 4
+          node render.mjs frames "0-89" 1 0.94
+          ffmpeg -v error -y -framerate 30 -i frames/f%04d.jpg -c:v libx264 -pix_fmt yuv420p -crf 18 -movflags +faststart out/opening.mp4
+          ffprobe -v error -show_entries stream=width,height,r_frame_rate -show_entries format=duration -of json out/opening.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bullet-train-2.5d-preview
+          path: ${{ runner.temp }}/short/out/
+          if-no-files-found: error
+  render:
+    if: github.event_name == 'workflow_dispatch' && inputs.full
+    needs: preview
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4,5,6,7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install
+        run: |
+          python -m pip install numpy Pillow
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          npm install -g playwright@1.51.1
+          playwright install --with-deps chromium
+      - name: Prepare original engine
+        run: |
+          bash kit/tools/setup.sh "$RUNNER_TEMP/short"
+          python episodes/bullet-train-2.5d/prepare.py "$RUNNER_TEMP/short"
+      - name: Render segment
+        working-directory: ${{ runner.temp }}/short
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          start=$((PART*1861/8))
+          end=$(((PART+1)*1861/8-1))
+          node render.mjs frames "$start-$end" 1 0.94
+          ffmpeg -v error -y -framerate 30 -start_number "$start" -i frames/f%04d.jpg -frames:v "$((end-start+1))" -c:v libx264 -preset fast -crf 17 -pix_fmt yuv420p -movflags +faststart "out/part-$PART.mp4"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bullet-part-${{ matrix.part }}
+          path: ${{ runner.temp }}/short/out/part-${{ matrix.part }}.mp4
+          if-no-files-found: error
+          retention-days: 7
+  finish:
+    if: github.event_name == 'workflow_dispatch' && inputs.full
+    needs: render
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bullet-part-*
+          path: parts
+          merge-multiple: true
+      - name: Assemble and verify
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          for i in {0..7}; do echo "file 'parts/part-$i.mp4'"; done > list.txt
+          ffmpeg -v error -y -f concat -safe 0 -i list.txt -c copy -movflags +faststart Bullet_Train_2.5D_silent.mp4
+          ffprobe -v error -show_entries stream=width,height,r_frame_rate,nb_frames -show_entries format=duration -of json Bullet_Train_2.5D_silent.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Bullet-Train-2.5D-full-silent
+          path: Bullet_Train_2.5D_silent.mp4
+          if-no-files-found: error
