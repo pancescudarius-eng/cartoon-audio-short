@@ -1,0 +1,39 @@
+name: Animation render smoke test
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          python -m pip install numpy Pillow
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          npm install -g playwright@1.51.1
+          playwright install --with-deps chromium
+      - name: Set up example
+        run: bash kit/tools/setup.sh "$RUNNER_TEMP/short"
+      - name: Render one second and inspect key frames
+        working-directory: ${{ runner.temp }}/short
+        run: |
+          node render.mjs frames "0-29"
+          node render.mjs stills "45,120,190,250,310,400,470,540"
+          python3 sheet.py stills out/contact.jpg
+          ffmpeg -v error -y -framerate 30 -i frames/f%04d.jpg -c:v libx264 -pix_fmt yuv420p -crf 18 -movflags +faststart out/preview.mp4
+          ffprobe -v error -show_entries stream=width,height,r_frame_rate -show_entries format=duration -of json out/preview.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: animation-preview
+          path: ${{ runner.temp }}/short/out/
+          if-no-files-found: error
