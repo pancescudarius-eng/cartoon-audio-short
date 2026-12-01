@@ -32,7 +32,7 @@ export function buildEpisode(M,P,add,tbox,box,scene,glowTexture){
    const v=center.clone().add(vec(Math.cos(a)*q*rr,h*rr*.78,Math.sin(a)*q*rr));
    const yaw=random()*Math.PI*2,tilt=(random()-.5)*Math.PI;
    const d=vec(Math.cos(yaw)*Math.cos(tilt),Math.sin(tilt),Math.sin(yaw)*Math.cos(tilt));const side=vec(-Math.sin(yaw),0,Math.cos(yaw));
-   const len=(pink?.12:.17)+random()*(pink?.16:.23),wd=len*(.36+random()*.21);
+   const len=(pink?.065:.095)+random()*(pink?.11:.13),wd=len*(.32+random()*.18);
    const c=new THREE.Color(palette[Math.floor(random()*palette.length)]),i=pos.length/3;
    emit(v.clone().addScaledVector(d,-len*.5),c);emit(v.clone().addScaledVector(side,wd),c);emit(v.clone().add(vec(0,wd*.2,0)),c.clone().multiplyScalar(1.13));emit(v.clone().addScaledVector(d,len*.57),c);emit(v.clone().addScaledVector(side,-wd),c.clone().multiplyScalar(.85));
    idx.push(i,i+1,i+2,i+1,i+3,i+2,i+3,i+4,i+2,i+4,i,i+2);
@@ -44,9 +44,9 @@ export function buildEpisode(M,P,add,tbox,box,scene,glowTexture){
   for(let i=0;i<5;i++){const t=i*1.25;branch(tr,vec(Math.cos(t)*.32,.04,Math.sin(t)*.32),vec(0,.35,0),.045,.10)}
   const clusters=[];
   for(let i=0;i<8;i++){const a=i*2.399,rad=.58+random()*.5,cy=1.6+i*.12+random()*.24;const joint=vec(Math.cos(a)*rad,cy,Math.sin(a)*rad);branch(tr,vec(0,.9+i*.12,0),joint,.065,.018);
-   for(let j=0;j<2;j++){const v=joint.clone().add(vec((random()-.5)*.8,.22+random()*.4,(random()-.5)*.8));branch(tr,joint,v,.024,.008);clusters.push([v,.54+random()*.18,110])}
+   for(let j=0;j<2;j++){const v=joint.clone().add(vec((random()-.5)*.8,.22+random()*.4,(random()-.5)*.8));branch(tr,joint,v,.024,.008);clusters.push([v,.50+random()*.18,260])}
   }
-  clusters.push([top,.67,150]);foliage(tr,clusters,pink);return tr;
+  clusters.push([top,.62,300]);foliage(tr,clusters,pink);return tr;
  }
  function grass(g,x0,x1,z0,z1,count){const pos=[],col=[],idx=[],colors=['#55753e','#77994a','#9db25d','#bdc879','#3f6338'];for(let i=0;i<count;i++){const x=x0+(x1-x0)*random(),z=z0+(z1-z0)*random(),h=.035+random()*.15,y=.065,a=random()*6.28,dx=Math.cos(a)*(.009+random()*.017),dz=Math.sin(a)*(.009+random()*.017),bend=.045+random()*.04;const k=pos.length/3;pos.push(x-dx,y,z-dz,x+dx,y,z+dz,x+bend*Math.cos(a+1.57),y+h,z+bend*Math.sin(a+1.57));const c=new THREE.Color(colors[Math.floor(random()*colors.length)]);for(let j=0;j<3;j++){const v=c.clone().multiplyScalar(j===2?1.14:.76);col.push(v.r,v.g,v.b)}idx.push(k,k+1,k+2)}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.setIndex(idx);geo.computeVertexNormals();const o=mesh(g,geo,leafMat);o.userData.ndSkip=true;o.castShadow=false;return o}
  function pebbleBed(g,x0,x1,z0,z1,n){const geo=new THREE.IcosahedronGeometry(1,1),im=new THREE.InstancedMesh(geo,stoneMat,n),d=new THREE.Object3D();for(let i=0;i<n;i++){d.position.set(x0+random()*(x1-x0),.09+random()*.04,z0+random()*(z1-z0));d.rotation.set(random()*3,random()*3,random()*3);d.scale.set(.045+random()*.09,.025+random()*.04,.045+random()*.09);d.updateMatrix();im.setMatrixAt(i,d.matrix);im.setColorAt(i,new THREE.Color(['#b2aa98','#8b8b83','#c6bdab','#817b71'][i%4]))}im.instanceMatrix.needsUpdate=true;im.userData.ndSkip=true;im.receiveShadow=true;g.add(im)}
@@ -175,7 +175,7 @@ export function buildEpisode(M,P,add,tbox,box,scene,glowTexture){
  const waterU={time:{value:0}};const water=new THREE.ShaderMaterial({uniforms:waterU,vertexShader:`varying vec3 wp;void main(){wp=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`uniform float time;varying vec3 wp;void main(){vec2 p=wp.xz;float a=sin(p.x*11.+p.y*7.+time*2.);float b=sin(p.x*4.-p.y*14.+time*1.4);float c=sin(p.x*19.+p.y*23.-time*2.8);float f=pow(max(0.,(a+b+c)*.333),3.);float fine=pow(max(0.,sin(p.x*39.+p.y*23.+time*2.)*sin(p.x*16.-p.y*41.+time)),9.);float bank=smoothstep(.85,1.8,abs(p.y+1.8));vec3 col=mix(vec3(.045,.27,.30),vec3(.11,.42,.38),bank);col+=vec3(.17,.24,.21)*f+vec3(.09,.13,.12)*fine;col+=.018*sin(p.x*2.+time);gl_FragColor=vec4(col,1.);}`});const waterPlane=mesh(river,new THREE.PlaneGeometry(33,3.6),water,0,.092,-1.8);waterPlane.rotation.x=-Math.PI/2;waterPlane.receiveShadow=false;
  for(let i=0;i<24;i++){const x=-11+i*.95;for(const z of [-3.65,.02])sph(river,x,.13,z,.28+random()*.23,.17+random()*.13,.3,stoneMat,18)}
  for(let i=0;i<12;i++)tree(river,-10+i*2,-6-random()*2,1.1+random()*.7,i%3===0);
- for(let i=0;i<3;i++)tree(river,-8+i*7,6+random()*2,.9,true);
+ for(const x of [-14,14])tree(river,x,8,.95,true);
  const rb=bird(river);const perch=mesh(river,new THREE.CylinderGeometry(.075,.12,1.8,9),palette.trunk,1.15,.85,-.3);perch.rotation.z=-.15;
  const rippleMat=new THREE.MeshBasicMaterial({color:'#d2f3e9',transparent:true,opacity:.7,depthWrite:false});
  const ripples=[];for(let i=0;i<4;i++){const r=mesh(river,new THREE.TorusGeometry(1,.018,5,32),rippleMat.clone(),1.6,.105,-.35);r.rotation.x=Math.PI/2;r.userData.ndSkip=true;ripples.push(r)}
