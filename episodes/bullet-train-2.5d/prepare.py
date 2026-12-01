@@ -22,5 +22,17 @@ s=s.replace("rgba(12,10,18,0.24)","rgba(12,10,18,0.09)")
 s=s.replace('const cgeo = new THREE.PlaneGeometry(12, 4.5);','const cgeo = new THREE.PlaneGeometry(38, 13);')
 s=s.replace('Math.cos(a) * 320, 85 + (i % 3) * 18, Math.sin(a) * 320','Math.cos(a) * 190, 24 + (i % 3) * 8, Math.sin(a) * 190')
 s=s.replace('c.quaternion.copy(camera.quaternion)','c.quaternion.copy(camera.quaternion)')
+# Soft volumetric-looking cloud patterns directly in the 3D sky shader.
+s=s.replace('void main(){ float h = clamp(vP.y,0.,1.);', '''float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+    float noise(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),u.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),u.x),u.y);}
+    float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*noise(p);p=p*2.03+vec2(3.2,1.7);a*=.5;}return v;}
+    void main(){ float h = clamp(vP.y,0.,1.);''')
+s=s.replace('gl_FragColor = vec4(c,1.); }', '''vec2 uv=vP.xz/(max(vP.y,.08)+.15)*2.5;
+      float cloud=fbm(uv+vec2(1.7,3.4));float mask=smoothstep(.48,.69,cloud)*smoothstep(.015,.16,vP.y);
+      c=mix(c,mix(vec3(.58,.68,.77),vec3(.94,.96,.98),smoothstep(.48,.72,cloud)),mask*.78);
+      gl_FragColor = vec4(c,1.); }''')
+s=s.replace('for (const c of clouds) c.quaternion.copy(camera.quaternion);','for (const c of clouds) c.visible = false;')
+# Supersampled render target edges, while keeping native output resolution.
+s=s.replace('const rtNd = new THREE.WebGLRenderTarget', 'rtColor.samples = 2;\nconst rtNd = new THREE.WebGLRenderTarget')
 main.write_text(s)
 (p/'web'/'words.js').write_text('export const CHUNKS = [];\n')

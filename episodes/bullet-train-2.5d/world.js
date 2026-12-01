@@ -48,7 +48,7 @@ export function buildEpisode(M,P,add,tbox,box,scene,glowTexture){
   }
   clusters.push([top,.67,150]);foliage(tr,clusters,pink);return tr;
  }
- function grass(g,x0,x1,z0,z1,count){const pos=[],col=[],idx=[],colors=['#55753e','#77994a','#9db25d','#bdc879','#3f6338'];for(let i=0;i<count;i++){const x=x0+(x1-x0)*random(),z=z0+(z1-z0)*random(),h=.06+random()*.25,y=.065,a=random()*6.28,dx=Math.cos(a)*(.018+random()*.028),dz=Math.sin(a)*(.018+random()*.028),bend=.045+random()*.04;const k=pos.length/3;pos.push(x-dx,y,z-dz,x+dx,y,z+dz,x+bend*Math.cos(a+1.57),y+h,z+bend*Math.sin(a+1.57));const c=new THREE.Color(colors[Math.floor(random()*colors.length)]);for(let j=0;j<3;j++){const v=c.clone().multiplyScalar(j===2?1.14:.76);col.push(v.r,v.g,v.b)}idx.push(k,k+1,k+2)}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.setIndex(idx);geo.computeVertexNormals();const o=mesh(g,geo,leafMat);o.userData.ndSkip=true;o.castShadow=false;return o}
+ function grass(g,x0,x1,z0,z1,count){const pos=[],col=[],idx=[],colors=['#55753e','#77994a','#9db25d','#bdc879','#3f6338'];for(let i=0;i<count;i++){const x=x0+(x1-x0)*random(),z=z0+(z1-z0)*random(),h=.035+random()*.15,y=.065,a=random()*6.28,dx=Math.cos(a)*(.009+random()*.017),dz=Math.sin(a)*(.009+random()*.017),bend=.045+random()*.04;const k=pos.length/3;pos.push(x-dx,y,z-dz,x+dx,y,z+dz,x+bend*Math.cos(a+1.57),y+h,z+bend*Math.sin(a+1.57));const c=new THREE.Color(colors[Math.floor(random()*colors.length)]);for(let j=0;j<3;j++){const v=c.clone().multiplyScalar(j===2?1.14:.76);col.push(v.r,v.g,v.b)}idx.push(k,k+1,k+2)}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.setIndex(idx);geo.computeVertexNormals();const o=mesh(g,geo,leafMat);o.userData.ndSkip=true;o.castShadow=false;return o}
  function pebbleBed(g,x0,x1,z0,z1,n){const geo=new THREE.IcosahedronGeometry(1,1),im=new THREE.InstancedMesh(geo,stoneMat,n),d=new THREE.Object3D();for(let i=0;i<n;i++){d.position.set(x0+random()*(x1-x0),.09+random()*.04,z0+random()*(z1-z0));d.rotation.set(random()*3,random()*3,random()*3);d.scale.set(.045+random()*.09,.025+random()*.04,.045+random()*.09);d.updateMatrix();im.setMatrixAt(i,d.matrix);im.setColorAt(i,new THREE.Color(['#b2aa98','#8b8b83','#c6bdab','#817b71'][i%4]))}im.instanceMatrix.needsUpdate=true;im.userData.ndSkip=true;im.receiveShadow=true;g.add(im)}
  function house(g,x,z){const h=group(g);h.position.set(x,0,z);const wall=phong('#e7dec6',7),roofMat=phong('#475664',25);cub(h,0,.8,0,2.6,1.6,2.1,wall);
   const roof=mesh(h,new THREE.CylinderGeometry(0,1.95,1.05,4),roofMat,0,1.95,0);roof.rotation.y=Math.PI/4;roof.scale.z=.82;
@@ -62,20 +62,32 @@ export function buildEpisode(M,P,add,tbox,box,scene,glowTexture){
   const peak=group(g);peak.position.set(-15,-2,-67);
   const n=64,verts=[],inds=[];for(let j=0;j<=30;j++){const u=j/30,h=u*29;for(let k=0;k<n;k++){const a=k/n*6.283,r=(1-u)**.75*24*(1+.07*Math.sin(a*7+u*5)+.055*Math.cos(a*11-u*7));verts.push(r*Math.cos(a),h,r*Math.sin(a))}}for(let j=0;j<30;j++)for(let k=0;k<n;k++){const a=j*n+k,b=j*n+(k+1)%n;inds.push(a,b,a+n,b,b+n,a+n)}
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setIndex(inds);geo.computeVertexNormals();const colors=[];for(let j=0;j<=30;j++)for(let k=0;k<n;k++){const snow=j>22+2*Math.sin(k*.39);const c=new THREE.Color(snow?'#eaf0ef':'#829eaa');colors.push(c.r,c.g,c.b)}geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));mesh(peak,geo,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}));
+  // Low forested horizon: layered irregular canopy silhouettes at varied depths.
+  const forestGeo=new THREE.IcosahedronGeometry(1,1),forest=new THREE.InstancedMesh(forestGeo,new THREE.MeshLambertMaterial({color:'#ffffff'}),420),dummy=new THREE.Object3D();
+  for(let i=0;i<420;i++){const x=-67+random()*134,z=-17-random()*17;dummy.position.set(x,.5+random()*2,z);dummy.scale.set(.55+random()*1.4,1+random()*2.2,.65+random()*1.4);dummy.rotation.y=random()*6.28;dummy.updateMatrix();forest.setMatrixAt(i,dummy.matrix);forest.setColorAt(i,new THREE.Color(['#385b3d','#52734a','#64874e','#7c9a60','#446f51'][i%5]))}forest.instanceMatrix.needsUpdate=true;forest.userData.ndSkip=true;g.add(forest);
   for(let i=0;i<15;i++)tree(g,-23+i*3.1,-5-random()*7,.8+random()*.55,i%4===0);
   for(let i=0;i<5;i++)house(g,7+i*3.2,-13-i%2*2);
-  grass(g,-28,28,2.05,5.1,8500);grass(g,-28,28,-5,-1.95,5500);
+  grass(g,-28,28,2.05,5.1,13500);grass(g,-28,28,-5,-1.95,8500);
  }
  // Smooth aerodynamic train shells with curved windows and livery mapped to the geometry.
- const whiteBody=phong('#eef1f0',105,'#eeeeee'), navy=phong('#174e78',80,'#8facbd'), glassMat=phong('#253c4a',145,'#b3d5eb'), blackRubber=phong('#33383d',10), under=phong('#525b60',25,'#4e4e4e'), lightMat=new THREE.MeshBasicMaterial({color:'#fff1c5'});
+ const whiteBody=phong('#e9edf0',95,'#b5c5ce'), navy=phong('#174e78',80,'#8facbd'), glassMat=phong('#173749',105,'#8fbad1'), blackRubber=phong('#33383d',10), under=phong('#525b60',25,'#4e4e4e'), lightMat=new THREE.MeshBasicMaterial({color:'#fff1c5'});
  whiteBody.side=THREE.DoubleSide;navy.side=THREE.DoubleSide;glassMat.side=THREE.DoubleSide;
  function shapeAt(profile,x){let k=0;while(k<profile.length-2&&x>profile[k+1][0])k++;const a=profile[k],b=profile[k+1],u=Math.max(0,Math.min(1,(x-a[0])/(b[0]-a[0])));return [a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u,a[3]+(b[3]-a[3])*u]}
  function skin(profile,x,angle,off=0){const [ry,rz,cy]=shapeAt(profile,x),a=Math.sin(angle),b=Math.cos(angle),power=.72;return [x,cy+Math.sign(a)*Math.pow(Math.abs(a),power)*(ry+off),Math.sign(b)*Math.pow(Math.abs(b),power)*(rz+off)]}
- function patch(g,profile,x0,x1,a0,a1,material,off=.006,nx=24,na=12){const vertices=[],indices=[];for(let j=0;j<=nx;j++)for(let k=0;k<=na;k++)vertices.push(...skin(profile,x0+(x1-x0)*j/nx,a0+(a1-a0)*k/na,off));for(let j=0;j<nx;j++)for(let k=0;k<na;k++){const i=j*(na+1)+k;indices.push(i,i+1,i+na+1,i+1,i+na+2,i+na+1)}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geo.setIndex(indices);geo.computeVertexNormals();return mesh(g,geo,material)}
- function panel(g,profile,x0,x1,a0,a1,material,off=.009){
-  // Rounded rectangular window in parameter space, projected onto body.
-  const sh=new THREE.Shape(),r=.11;sh.moveTo(r,0);sh.lineTo(1-r,0);sh.quadraticCurveTo(1,0,1,r);sh.lineTo(1,1-r);sh.quadraticCurveTo(1,1,1-r,1);sh.lineTo(r,1);sh.quadraticCurveTo(0,1,0,1-r);sh.lineTo(0,r);sh.quadraticCurveTo(0,0,r,0);
-  const geo=new THREE.ShapeGeometry(sh,8);const attr=geo.attributes.position;for(let i=0;i<attr.count;i++){const v=skin(profile,x0+(x1-x0)*attr.getX(i),a0+(a1-a0)*attr.getY(i),off);attr.setXYZ(i,...v)}geo.computeVertexNormals();return mesh(g,geo,material);
+ function patch(g,profile,x0,x1,a0,a1,material,off=.006,nx=24,na=12){const vertices=[],indices=[];for(let j=0;j<=nx;j++)for(let k=0;k<=na;k++)vertices.push(...skin(profile,x0+(x1-x0)*j/nx,a0+(a1-a0)*k/na,off));for(let j=0;j<nx;j++)for(let k=0;k<na;k++){const i=j*(na+1)+k;indices.push(i,i+na+1,i+1,i+1,i+na+1,i+na+2)}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geo.setIndex(indices);geo.computeVertexNormals();const obj=mesh(g,geo,material);if(off>0){obj.castShadow=false;obj.receiveShadow=false;obj.userData.ndSkip=true;}return obj}
+ function panel(g,profile,x0,x1,a0,a1,material,off=.025){
+  // Conformal, densely tessellated glazing; no flat chords cutting through curved nose.
+  const vertices=[],indices=[],nx=48,na=20;
+  for(let j=0;j<=nx;j++){
+   const u=j/nx,r=.105;
+   let trim=0;
+   if(u<r)trim=r-Math.sqrt(Math.max(0,r*r-(u-r)*(u-r)));
+   if(u>1-r)trim=r-Math.sqrt(Math.max(0,r*r-(u-1+r)*(u-1+r)));
+   for(let k=0;k<=na;k++){const v=trim+(1-2*trim)*k/na;vertices.push(...skin(profile,x0+(x1-x0)*u,a0+(a1-a0)*v,off+.035));}
+  }
+  for(let j=0;j<nx;j++)for(let k=0;k<na;k++){const i=j*(na+1)+k;indices.push(i,i+na+1,i+1,i+1,i+na+1,i+na+2)}
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geo.setIndex(indices);geo.computeVertexNormals();
+  const o=mesh(g,geo,material);o.castShadow=false;o.receiveShadow=false;o.userData.ndSkip=true;return o;
  }
  function train(parent,long=false,mini=false){
   const g=group(parent),nose=long?3.7:2.05;
@@ -86,14 +98,14 @@ export function buildEpisode(M,P,add,tbox,box,scene,glowTexture){
    patch(g,profile,-5,nose*.83,ang-.095,ang+.095,navy,.009,65,4);
    patch(g,profile,-5,-.4,ang-.22,ang-.19,navy,.010,25,2);
    for(let j=0;j<6;j++){const x=-4.61+j*.59;panel(g,profile,x,x+.40,ang+.24*sign,ang+.57*sign,blackRubber,.011);panel(g,profile,x+.027,x+.373,ang+.28*sign,ang+.53*sign,glassMat,.017)}
-   panel(g,profile,-.73,nose*.43,ang+.52*sign,ang+1.24*sign,blackRubber,.010);
-   panel(g,profile,-.62,nose*.39,ang+.57*sign,ang+1.17*sign,glassMat,.018);
-   patch(g,profile,-.46,nose*.28,ang+.88*sign,ang+.91*sign,navy,.021,30,2);
+   panel(g,profile,-.88,nose*.43,ang+.54*sign,ang+1.42*sign,blackRubber,.028);
+   panel(g,profile,-.77,nose*.37,ang+.63*sign,ang+1.36*sign,glassMat,.041);
    panel(g,profile,nose*.60,nose*.87,ang+.08*sign,ang+.23*sign,lightMat,.018);
    // Service door edges, small handle, underbody panel joints.
    for(const x of [-4.78,-.92]){patch(g,profile,x,x+.024,ang-.48,ang+.67,under,.009,2,12)}
    for(let j=0;j<8;j++){const x=-4.5+j*.5;cub(g,x,.37,sign*.59,.33,.10,.045,under)}
   }
+  panel(g,profile,-.8,nose*.36,1.35,1.79,glassMat,.045);
   for(const x of [-4,-1]){cub(g,x,.27,0,.78,.25,1.15,under);for(const z of [-.61,.61]){const wheel=cylinder(g,x,.28,z,.26,.13,palette.dark,24);wheel.rotation.x=Math.PI/2;const hub=cylinder(g,x,.28,z*1.1,.11,.08,palette.steel,16);hub.rotation.x=Math.PI/2}}
   cub(g,-2.9,1.82,0,1.4,.09,.63,whiteBody);
   for(let j=0;j<10;j++)cub(g,-3.48+j*.12,1.88,0,.055,.025,.57,under);
@@ -159,8 +171,8 @@ export function buildEpisode(M,P,add,tbox,box,scene,glowTexture){
  ring(fan,0,0,0,.52,.08,palette.steel);for(let i=0;i<5;i++){const a=i*Math.PI*2/5;const o=cub(fan,0,.26*Math.cos(a),.26*Math.sin(a),.08,.45,.12,palette.blue);o.rotation.x=a;}
  const flows=[];for(let j=0;j<12;j++){const o=cub(lab,0,1.55,-.58+(j%4)*.36,.62,.027,.027,mat('#bde6ed'));flows.push(o)}
  // Stream with actual 3D terrain, pebble beds, moving ripple geometry.
- const river=groups.river=group(scene,'river');ground(river,50,45,earth);grass(river,-11,11,.05,3.7,7000);grass(river,-11,11,-7,-3.75,5000);
- const waterU={time:{value:0}};const water=new THREE.ShaderMaterial({uniforms:waterU,vertexShader:`varying vec3 wp;void main(){wp=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`uniform float time;varying vec3 wp;void main(){vec2 p=wp.xz;float a=sin(p.x*11.+p.y*7.+time*2.);float b=sin(p.x*4.-p.y*14.+time*1.4);float c=sin(p.x*19.+p.y*23.-time*2.8);float f=pow(max(0.,(a+b+c)*.333),5.);float bank=smoothstep(.85,1.8,abs(p.y+1.8));vec3 col=mix(vec3(.045,.27,.30),vec3(.11,.42,.38),bank);col+=vec3(.20,.29,.26)*f;col+=.018*sin(p.x*2.+time);gl_FragColor=vec4(col,1.);}`});const waterPlane=mesh(river,new THREE.PlaneGeometry(33,3.6),water,0,.092,-1.8);waterPlane.rotation.x=-Math.PI/2;waterPlane.receiveShadow=false;
+ const river=groups.river=group(scene,'river');ground(river,50,45,earth);grass(river,-11,11,.05,3.7,10000);grass(river,-11,11,-7,-3.75,8000);
+ const waterU={time:{value:0}};const water=new THREE.ShaderMaterial({uniforms:waterU,vertexShader:`varying vec3 wp;void main(){wp=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`uniform float time;varying vec3 wp;void main(){vec2 p=wp.xz;float a=sin(p.x*11.+p.y*7.+time*2.);float b=sin(p.x*4.-p.y*14.+time*1.4);float c=sin(p.x*19.+p.y*23.-time*2.8);float f=pow(max(0.,(a+b+c)*.333),3.);float fine=pow(max(0.,sin(p.x*39.+p.y*23.+time*2.)*sin(p.x*16.-p.y*41.+time)),9.);float bank=smoothstep(.85,1.8,abs(p.y+1.8));vec3 col=mix(vec3(.045,.27,.30),vec3(.11,.42,.38),bank);col+=vec3(.17,.24,.21)*f+vec3(.09,.13,.12)*fine;col+=.018*sin(p.x*2.+time);gl_FragColor=vec4(col,1.);}`});const waterPlane=mesh(river,new THREE.PlaneGeometry(33,3.6),water,0,.092,-1.8);waterPlane.rotation.x=-Math.PI/2;waterPlane.receiveShadow=false;
  for(let i=0;i<24;i++){const x=-11+i*.95;for(const z of [-3.65,.02])sph(river,x,.13,z,.28+random()*.23,.17+random()*.13,.3,stoneMat,18)}
  for(let i=0;i<12;i++)tree(river,-10+i*2,-6-random()*2,1.1+random()*.7,i%3===0);
  for(let i=0;i<3;i++)tree(river,-8+i*7,6+random()*2,.9,true);
