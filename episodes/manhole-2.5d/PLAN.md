@@ -17,3 +17,6 @@ Original scene and character design using SKILL.md and PRODUCTION-PLAYBOOK.md. N
 | 1434–1520 | fit | street | day | seat cover, clunk |
 | 1521–1761 | final | street | golden | golden push-in, payoff on last words |
 Preview first: inspect all shot midpoints and square drop clip before dispatching full. Captions group actual Scribe-reported time boundaries; audio playback verification still required. Geometry/textures authored procedurally. No external assets.
+
+## Preview QA revision
+Initial preview passed technically (all 26 sampled frames plus 5-second square-drop clip); inspected. Fixed partially obscured workers, removed stray actor from shaft cutaway, added street furniture/paving and workshop backdrop, and nested diameter comparison outlines. New preview required before full render. Existing audio and word timings unchanged.
