@@ -20,3 +20,6 @@ Preview first: inspect all shot midpoints and square drop clip before dispatchin
 
 ## Preview QA revision
 Initial preview passed technically (all 26 sampled frames plus 5-second square-drop clip); inspected. Fixed partially obscured workers, removed stray actor from shaft cutaway, added street furniture/paving and workshop backdrop, and nested diameter comparison outlines. New preview required before full render. Existing audio and word timings unchanged.
+
+## Full render gate
+Revised preview 46762359026 inspected: square fall and diameter comparison readable; visual style remains stylized, not photoreal. Proceed with full render. Both original audio files supplied by user and verified locally.
