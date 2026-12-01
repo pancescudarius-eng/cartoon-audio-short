@@ -5,6 +5,9 @@ p=pathlib.Path(sys.argv[1])
 here=pathlib.Path(__file__).resolve().parent
 for src,dst in [('world.js','episode-world.js'),('cast.js','episode-cast.js'),('story.js','story.js')]:
     shutil.copyfile(here/src,p/'web'/dst)
+import subprocess
+subprocess.run([sys.executable,str(here/'fetch-assets.py'),str(p)],check=True)
+shutil.copyfile(here/'assets.js',p/'web'/'episode-assets.js')
 main=p/'web'/'main.js'
 s=main.read_text()
 s=s.replace("import { buildSets } from './sets.js';","import { buildEpisode } from './episode-world.js';")

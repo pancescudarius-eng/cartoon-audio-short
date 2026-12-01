@@ -1,5 +1,6 @@
 import * as THREE from './lib/three.module.js';
 import {worldAt} from './story.js';
+import {ASSETS} from './episode-assets.js';
 export function buildEpisode(M,P,add,tbox,box,scene,glowTexture){
  const groups={};const mat=(color)=>new THREE.MeshToonMaterial({color,gradientMap:M.wood.gradientMap});
  const palette={steel:mat('#aeb8bf'),white:mat('#eae8df'),blue:mat('#226fa1'),glass:mat('#263e54'),black:mat('#22252e'),stone:mat('#969998'),grass:mat('#6a9857'),sand:mat('#d6b782'),water:mat('#429aab'),pink:mat('#efb6c8'),trunk:mat('#725345'),orange:mat('#ef9639'),teal:mat('#1985b5'),belly:mat('#ffad48'),dark:mat('#222f3b'),paper:mat('#f9efcc'),red:mat('#cf594c'),leaf:mat('#7aab60'),snow:mat('#f4f3e7')};
@@ -39,16 +40,50 @@ export function buildEpisode(M,P,add,tbox,box,scene,glowTexture){
   }
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.setIndex(idx);geo.computeVertexNormals();const obj=mesh(g,geo,leafMat);obj.userData.ndSkip=true;obj.castShadow=true;return obj
  }
- function tree(g,x,z,size=1,pink=false){const tr=group(g);tr.position.set(x,0,z);tr.scale.setScalar(size);
-  const a=vec(0,0,0),b=vec(.05,1.35,0),top=vec(-.03,2.7,.04);branch(tr,a,b,.16,.105);branch(tr,b,top,.105,.038);
-  for(let i=0;i<5;i++){const t=i*1.25;branch(tr,vec(Math.cos(t)*.32,.04,Math.sin(t)*.32),vec(0,.35,0),.045,.10)}
-  const clusters=[];
-  for(let i=0;i<8;i++){const a=i*2.399,rad=.58+random()*.5,cy=1.6+i*.12+random()*.24;const joint=vec(Math.cos(a)*rad,cy,Math.sin(a)*rad);branch(tr,vec(0,.9+i*.12,0),joint,.065,.018);
-   for(let j=0;j<2;j++){const v=joint.clone().add(vec((random()-.5)*.8,.22+random()*.4,(random()-.5)*.8));branch(tr,joint,v,.024,.008);clusters.push([v,.50+random()*.18,260])}
-  }
-  clusters.push([top,.62,300]);foliage(tr,clusters,pink);return tr;
+ // Authored, textured 3D vegetation from Quaternius' CC0 Stylized Nature MegaKit.
+ const windTime={value:0};
+ const vegetationNames=['tree-a','tree-b','tree-c','twisted','pine','bush','flowers','fern','grass','tall-grass','rock'];
+ const normalized=new Map();
+ function normalizedAsset(name,targetHeight=1,wind=false){
+  const key=name+':'+targetHeight+':'+wind;
+  if(normalized.has(key))return normalized.get(key);
+  const a=ASSETS[name].clone(true);a.updateMatrixWorld(true);
+  const b=new THREE.Box3().setFromObject(a),sz=b.getSize(new THREE.Vector3()),center=b.getCenter(new THREE.Vector3());
+  if(sz.y<=0)throw Error('Empty model '+name);
+  const group0=new THREE.Group(),scale=targetHeight/sz.y;
+  a.position.x-=center.x;a.position.z-=center.z;a.position.y-=b.min.y;
+  group0.add(a);group0.scale.setScalar(scale);group0.updateMatrixWorld(true);
+  a.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;
+   const mats=Array.isArray(o.material)?o.material:[o.material];
+   const copies=mats.map(m=>{const c=m.clone();if(c.map)c.map.anisotropy=8;if('metalness'in c)c.metalness*=.35;if('roughness'in c)c.roughness=Math.max(c.roughness,.6);
+    if(c.alphaTest>0||c.transparent){o.userData.ndSkip=true;c.depthWrite=true;}
+    if(wind){c.onBeforeCompile=sh=>{sh.uniforms.episodeWind=windTime;sh.vertexShader='uniform float episodeWind;\n'+sh.vertexShader;sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n float sway=sin(episodeWind*1.6+position.x*1.3+position.z*.8); transformed.x += sway*max(0.,position.y)*.035;');};c.customProgramCacheKey=()=> 'episode-wind-v1';}
+    return c});
+   o.material=Array.isArray(o.material)?copies:copies[0];});
+  normalized.set(key,group0);return group0;
  }
- function grass(g,x0,x1,z0,z1,count){const pos=[],col=[],idx=[],colors=['#55753e','#77994a','#9db25d','#bdc879','#3f6338'];for(let i=0;i<count;i++){const x=x0+(x1-x0)*random(),z=z0+(z1-z0)*random(),h=.035+random()*.15,y=.065,a=random()*6.28,dx=Math.cos(a)*(.009+random()*.017),dz=Math.sin(a)*(.009+random()*.017),bend=.045+random()*.04;const k=pos.length/3;pos.push(x-dx,y,z-dz,x+dx,y,z+dz,x+bend*Math.cos(a+1.57),y+h,z+bend*Math.sin(a+1.57));const c=new THREE.Color(colors[Math.floor(random()*colors.length)]);for(let j=0;j<3;j++){const v=c.clone().multiplyScalar(j===2?1.14:.76);col.push(v.r,v.g,v.b)}idx.push(k,k+1,k+2)}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.setIndex(idx);geo.computeVertexNormals();const o=mesh(g,geo,leafMat);o.userData.ndSkip=true;o.castShadow=false;return o}
+ function plant(g,name,x,z,height,wind=true){
+  const a=normalizedAsset(name,height,wind).clone(true);a.position.set(x,.03,z);a.rotation.y=random()*6.283;g.add(a);return a;
+ }
+ function tree(g,x,z,size=1,pink=false){
+  const choices=['tree-a','tree-b','tree-c','twisted','pine'];
+  const name=choices[Math.floor(random()*choices.length)];
+  return plant(g,name,x,z,(4.5+random()*1.5)*size,true);
+ }
+ function grass(g,x0,x1,z0,z1,count){
+  const density=Math.min(1750,Math.max(300,Math.round(count*.115)));
+  const positions=Array.from({length:density},()=>({x:x0+random()*(x1-x0),z:z0+random()*(z1-z0),s:.65+random()*.85,r:random()*6.283}));
+  for(const name of ['grass','tall-grass']){
+   const base=normalizedAsset(name,name==='grass'?.19:.33,true);base.updateMatrixWorld(true);
+   const instances=positions.filter((_,i)=>name==='grass'?i%3!==0:i%3===0);
+   base.traverse(o=>{if(!o.isMesh)return;
+    const im=new THREE.InstancedMesh(o.geometry,o.material,instances.length),obj=new THREE.Object3D(),matrix=new THREE.Matrix4();
+    instances.forEach((v,i)=>{obj.position.set(v.x,.045,v.z);obj.rotation.set(0,v.r,0);obj.scale.setScalar(v.s);obj.updateMatrix();matrix.multiplyMatrices(obj.matrix,o.matrixWorld);im.setMatrixAt(i,matrix);});
+    im.instanceMatrix.needsUpdate=true;im.userData.ndSkip=true;im.castShadow=false;im.receiveShadow=true;g.add(im);
+   });
+  }
+  for(let i=0;i<Math.max(10,Math.floor(density/55));i++){const x=x0+random()*(x1-x0),z=z0+random()*(z1-z0);plant(g,['fern','flowers','bush'][i%3],x,z,.21+random()*.37);}
+ }
  function pebbleBed(g,x0,x1,z0,z1,n){const geo=new THREE.IcosahedronGeometry(1,1),im=new THREE.InstancedMesh(geo,stoneMat,n),d=new THREE.Object3D();for(let i=0;i<n;i++){d.position.set(x0+random()*(x1-x0),.09+random()*.04,z0+random()*(z1-z0));d.rotation.set(random()*3,random()*3,random()*3);d.scale.set(.045+random()*.09,.025+random()*.04,.045+random()*.09);d.updateMatrix();im.setMatrixAt(i,d.matrix);im.setColorAt(i,new THREE.Color(['#b2aa98','#8b8b83','#c6bdab','#817b71'][i%4]))}im.instanceMatrix.needsUpdate=true;im.userData.ndSkip=true;im.receiveShadow=true;g.add(im)}
  function house(g,x,z){const h=group(g);h.position.set(x,0,z);const wall=phong('#e7dec6',7),roofMat=phong('#475664',25);cub(h,0,.8,0,2.6,1.6,2.1,wall);
   const roof=mesh(h,new THREE.CylinderGeometry(0,1.95,1.05,4),roofMat,0,1.95,0);roof.rotation.y=Math.PI/4;roof.scale.z=.82;
@@ -63,9 +98,9 @@ export function buildEpisode(M,P,add,tbox,box,scene,glowTexture){
   const n=64,verts=[],inds=[];for(let j=0;j<=30;j++){const u=j/30,h=u*29;for(let k=0;k<n;k++){const a=k/n*6.283,r=(1-u)**.75*24*(1+.07*Math.sin(a*7+u*5)+.055*Math.cos(a*11-u*7));verts.push(r*Math.cos(a),h,r*Math.sin(a))}}for(let j=0;j<30;j++)for(let k=0;k<n;k++){const a=j*n+k,b=j*n+(k+1)%n;inds.push(a,b,a+n,b,b+n,a+n)}
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setIndex(inds);geo.computeVertexNormals();const colors=[];for(let j=0;j<=30;j++)for(let k=0;k<n;k++){const snow=j>22+2*Math.sin(k*.39);const c=new THREE.Color(snow?'#eaf0ef':'#829eaa');colors.push(c.r,c.g,c.b)}geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));mesh(peak,geo,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}));
   // Low forested horizon: layered irregular canopy silhouettes at varied depths.
-  const forestGeo=new THREE.IcosahedronGeometry(1,1),forest=new THREE.InstancedMesh(forestGeo,new THREE.MeshLambertMaterial({color:'#ffffff'}),420),dummy=new THREE.Object3D();
-  for(let i=0;i<420;i++){const x=-67+random()*134,z=-17-random()*17;dummy.position.set(x,.5+random()*2,z);dummy.scale.set(.55+random()*1.4,1+random()*2.2,.65+random()*1.4);dummy.rotation.y=random()*6.28;dummy.updateMatrix();forest.setMatrixAt(i,dummy.matrix);forest.setColorAt(i,new THREE.Color(['#385b3d','#52734a','#64874e','#7c9a60','#446f51'][i%5]))}forest.instanceMatrix.needsUpdate=true;forest.userData.ndSkip=true;g.add(forest);
-  for(let i=0;i<15;i++)tree(g,-23+i*3.1,-5-random()*7,.8+random()*.55,i%4===0);
+  // Multi-depth forest made of the same authored tree assets, not spheres.
+  for(let i=0;i<38;i++)tree(g,-56+i*3.1,-19-random()*15,.7+random()*.45,false);
+  for(let i=0;i<15;i++)tree(g,-23+i*3.1,-7-random()*8,.75+random()*.4,i%4===0);
   for(let i=0;i<5;i++)house(g,7+i*3.2,-13-i%2*2);
   grass(g,-28,28,2.05,5.1,13500);grass(g,-28,28,-5,-1.95,8500);
  }
@@ -89,33 +124,17 @@ export function buildEpisode(M,P,add,tbox,box,scene,glowTexture){
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geo.setIndex(indices);geo.computeVertexNormals();
   const o=mesh(g,geo,material);o.castShadow=false;o.receiveShadow=false;o.userData.ndSkip=true;return o;
  }
+ // Accurate historical rolling stock generated by Rail Island Factory (CC0).
  function train(parent,long=false,mini=false){
-  const g=group(parent),nose=long?3.7:2.05;
-  const profile=[[-5,.67,.67,1.07],[-4.92,.74,.72,1.07],[-1.2,.74,.72,1.07],[-.55,.73,.71,1.07],[0,.69,.70,1.04],[nose*.19,.61,.66,.99],[nose*.39,.48,.58,.89],[nose*.58,.35,.47,.77],[nose*.77,.23,.33,.68],[nose*.91,.12,.19,.64],[nose,.015,.025,.62]];
-  patch(g,profile,-5,nose,0,Math.PI*2,whiteBody,0,100,64);
-  for(const sign of [1,-1]){
-   const ang=sign===1?0:Math.PI;
-   patch(g,profile,-5,nose*.83,ang-.095,ang+.095,navy,.009,65,4);
-   patch(g,profile,-5,-.4,ang-.22,ang-.19,navy,.010,25,2);
-   for(let j=0;j<6;j++){const x=-4.61+j*.59;panel(g,profile,x,x+.40,ang+.24*sign,ang+.57*sign,blackRubber,.011);panel(g,profile,x+.027,x+.373,ang+.28*sign,ang+.53*sign,glassMat,.017)}
-   panel(g,profile,-.88,nose*.43,ang+.54*sign,ang+1.42*sign,blackRubber,.028);
-   panel(g,profile,-.77,nose*.37,ang+.63*sign,ang+1.36*sign,glassMat,.041);
-   panel(g,profile,nose*.60,nose*.87,ang+.08*sign,ang+.23*sign,lightMat,.018);
-   // Service door edges, small handle, underbody panel joints.
-   for(const x of [-4.78,-.92]){patch(g,profile,x,x+.024,ang-.48,ang+.67,under,.009,2,12)}
-   for(let j=0;j<8;j++){const x=-4.5+j*.5;cub(g,x,.37,sign*.59,.33,.10,.045,under)}
-  }
-  panel(g,profile,-.8,nose*.36,1.35,1.79,glassMat,.045);
-  for(const x of [-4,-1]){cub(g,x,.27,0,.78,.25,1.15,under);for(const z of [-.61,.61]){const wheel=cylinder(g,x,.28,z,.26,.13,palette.dark,24);wheel.rotation.x=Math.PI/2;const hub=cylinder(g,x,.28,z*1.1,.11,.08,palette.steel,16);hub.rotation.x=Math.PI/2}}
-  cub(g,-2.9,1.82,0,1.4,.09,.63,whiteBody);
-  for(let j=0;j<10;j++)cub(g,-3.48+j*.12,1.88,0,.055,.025,.57,under);
-  if(!mini)for(let car=1;car<=3;car++){const c=group(g);c.position.x=-5.04-5*car+2.5;const pr=[[-2.5,.67,.68,1.07],[-2.4,.74,.72,1.07],[2.4,.74,.72,1.07],[2.5,.67,.68,1.07]];
-   patch(c,pr,-2.5,2.5,0,Math.PI*2,whiteBody,0,40,48);
-   for(const sign of [1,-1]){const ang=sign===1?0:Math.PI;patch(c,pr,-2.5,2.5,ang-.095,ang+.095,navy,.009,25,3);for(let j=0;j<7;j++){const x=-2.14+j*.61;panel(c,pr,x,x+.43,ang+.23*sign,ang+.57*sign,blackRubber,.012);panel(c,pr,x+.025,x+.405,ang+.27*sign,ang+.53*sign,glassMat,.017)}}
-   cub(c,0,.30,0,4,.23,1.05,under);cub(c,-2.53,1.04,0,.10,1.22,1.1,blackRubber);
-   cub(c,0,1.84,0,1.4,.10,.61,whiteBody);
-  }
-  return g;
+  const name=(long?'train-500':'train-0')+(mini?'-car':'');
+  const g=group(parent),a=ASSETS[name].clone(true);a.updateMatrixWorld(true);
+  const bounds=new THREE.Box3().setFromObject(a),sz=bounds.getSize(new THREE.Vector3());
+  if(sz.x<1||sz.y<=0)throw Error('Invalid railway model '+name);
+  // Source models face +X; the nose lands at the original episode's animation anchor.
+  const scale=mini?7.2/sz.x:1.55/sz.z;
+  a.scale.setScalar(scale);a.position.set((long?3.7:2.05)-bounds.max.x*scale,.29-bounds.min.y*scale,-(bounds.min.z+bounds.max.z)*scale*.5);
+  a.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;const mats=Array.isArray(o.material)?o.material:[o.material];const cs=mats.map(m=>{const c=m.clone();if('metalness'in c)c.metalness=Math.min(.18,c.metalness);if('roughness'in c)c.roughness=Math.max(.31,c.roughness);if(c.transparent||c.alphaTest>0)o.userData.ndSkip=true;return c});o.material=Array.isArray(o.material)?cs:cs[0];});
+  g.add(a);return g;
  }
  function bird(g){const root=group(g),teal=phong('#237fa0',42,'#71a9c2'),crown=phong('#218ba9',45,'#7db7d2'),orange=phong('#e78d36',14),white=phong('#f5e7d4',9),dark=phong('#263540',55,'#8eacbb');
   sph(root,0,0,0,.48,.28,.29,teal,32);sph(root,.04,-.125,0,.38,.20,.25,orange,28);
@@ -175,12 +194,12 @@ export function buildEpisode(M,P,add,tbox,box,scene,glowTexture){
  const waterU={time:{value:0}};const water=new THREE.ShaderMaterial({uniforms:waterU,vertexShader:`varying vec3 wp;void main(){wp=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`uniform float time;varying vec3 wp;void main(){vec2 p=wp.xz;float a=sin(p.x*11.+p.y*7.+time*2.);float b=sin(p.x*4.-p.y*14.+time*1.4);float c=sin(p.x*19.+p.y*23.-time*2.8);float f=pow(max(0.,(a+b+c)*.333),3.);float fine=pow(max(0.,sin(p.x*39.+p.y*23.+time*2.)*sin(p.x*16.-p.y*41.+time)),9.);float bank=smoothstep(.85,1.8,abs(p.y+1.8));vec3 col=mix(vec3(.045,.27,.30),vec3(.11,.42,.38),bank);col+=vec3(.17,.24,.21)*f+vec3(.09,.13,.12)*fine;col+=.018*sin(p.x*2.+time);gl_FragColor=vec4(col,1.);}`});const waterPlane=mesh(river,new THREE.PlaneGeometry(33,3.6),water,0,.092,-1.8);waterPlane.rotation.x=-Math.PI/2;waterPlane.receiveShadow=false;
  for(let i=0;i<24;i++){const x=-11+i*.95;for(const z of [-3.65,.02])sph(river,x,.13,z,.28+random()*.23,.17+random()*.13,.3,stoneMat,18)}
  for(let i=0;i<12;i++)tree(river,-10+i*2,-6-random()*2,1.1+random()*.7,i%3===0);
- for(const x of [-14,14])tree(river,x,8,.95,true);
+ for(const x of [-15,15])tree(river,x,9,.85,true);
  const rb=bird(river);const perch=mesh(river,new THREE.CylinderGeometry(.075,.12,1.8,9),palette.trunk,1.15,.85,-.3);perch.rotation.z=-.15;
  const rippleMat=new THREE.MeshBasicMaterial({color:'#d2f3e9',transparent:true,opacity:.7,depthWrite:false});
  const ripples=[];for(let i=0;i<4;i++){const r=mesh(river,new THREE.TorusGeometry(1,.018,5,32),rippleMat.clone(),1.6,.105,-.35);r.rotation.x=Math.PI/2;r.userData.ndSkip=true;ripples.push(r)}
  const fish=group(river);sph(fish,0,0,0,.23,.08,.08,palette.steel);const ft=mesh(fish,new THREE.ConeGeometry(.10,.18,3),palette.steel,-.25,0,0);ft.rotation.z=-Math.PI/2;
- function update(S,f){const w=worldAt(f);Object.entries(groups).forEach(([name,g])=>g.visible=name===S.set);
+ function update(S,f){const w=worldAt(f);windTime.value=w.t;Object.entries(groups).forEach(([name,g])=>g.visible=name===S.set);
   if(S.set==='rail'){
    oldTrain.visible=!w.long;newTrain.visible=w.long;oldTrain.position.x=newTrain.position.x=w.trainX;
    heroBird.visible=S.id==='hook'||S.id==='final';moveBird(heroBird,w);
