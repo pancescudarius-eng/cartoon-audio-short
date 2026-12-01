@@ -38,7 +38,7 @@ const carA=car(street,green),carB=car(street,red);
 const rollLid=lid(street);
 const studio=groups.studio;cub(studio,0,-.08,0,14,.15,14,concrete);const table=group(studio,'exhibit-table');cub(table,0,.68,0,3.3,.14,2.75,mat('#7e949b','stone'));for(let x of [-1.4,1.4])for(let z of [-1.1,1.1])cub(table,x,.31,z,.14,.66,.14,ironEdge);
 const display=[lid(studio,'square',1.22),lid(studio,'rectangle',1.18),lid(studio,'hex',1.34),lid(studio,'round',1.45)];display.forEach((g,i)=>g.position.set(0,.82,0));
-const square=groups.square;roadAround(square,'square',6,6);shaftWalls(square,false);const sq=lid(square,'square',1.48);
+const square=groups.square;roadAround(square,'square',6,6);shaftWalls(square,false);const sq=lid(square,'square',1.48);sq.rotation.order='YXZ';
 const shaft=groups.shaft; // sectional demonstrator: open camera-facing wall, platform halves
 shaftWalls(shaft,false,true);cub(shaft,-1.58,-.12,0,1.62,.24,1.75,soil);cub(shaft,1.58,-.12,0,1.62,.24,1.75,soil);cub(shaft,0,-.12,-1.45,4.6,.24,1.4,soil);squareFrame(shaft,1.66,1.30,0);const sunk=lid(shaft,'square',1.48);sunk.position.set(0,-2.99,0);sunk.rotation.set(.16,.78,.1);
 const round=groups.round;roadAround(round,'round',6,6);shaftWalls(round,true);const rd=lid(round);
