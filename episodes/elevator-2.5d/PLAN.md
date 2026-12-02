@@ -26,3 +26,6 @@ Narration: AI Voice Generator job 48f918320c414f3cb9b096d35a8b222f; ElevenLabs v
 QA: render all beat midpoints, cut/stop action, mechanism at both states; inspect portrait visibility. No full render until timing and preview approved. SFX cues: hall ambience, pulley, rope snap, catch clank, crowd gasp, soft reveal, final chime. Reuse bean-head cast with original period clothing, independent facial and gesture animation.
 ## First preview QA
 Run 46832866275 completed, sampled sheet and 5-second moving preview inspected. The rope cut was hard to read and Otis smiled through the danger. Revision introduces a dedicated close-up of the cutting action, delayed relief expression, clearer freight framing and tighter safety-catch insert. Still requires visual review and real narration alignment before full render.
+
+
+Full render authorized after successful preview; assemble the visual master before final narration synchronization.
