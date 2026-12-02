@@ -73,6 +73,21 @@ export function buildEpisode(M,P,add,tbox,box,scene){
   return {root,cabin,set,wheel};
  }
  const hero=rig(hall);
+ // Separate cinematic insert of the demonstration's rope and iron cutting tool.
+ // The insert is illustrative, not a reconstruction of a particular historical tool.
+ const insert=G(hall,'rope-cut-insert');insert.position.set(0,5.46,-.26);
+ const steelBlade=col('#a6b0b3',65),handleMat=col('#82553c',12);
+ const cutters=G(insert,'cutters');cutters.position.set(.66,0,.12);
+ const blades=[-1,1].map(side=>{const g=G(cutters,'moving-jaw');
+  const shape=new THREE.Shape();shape.moveTo(.10,side*.025);shape.lineTo(-.64,side*.04);shape.quadraticCurveTo(-.83,side*.085,-.82,side*.17);shape.lineTo(-.24,side*.17);shape.lineTo(.10,side*.075);shape.closePath();
+  const blade=m(g,new THREE.ExtrudeGeometry(shape,{depth:.045,bevelEnabled:true,bevelSize:.008,bevelThickness:.008,bevelSegments:1}),steelBlade,0,0,-.022);
+  b(g,.29,side*.08,0,.49,.115,.10,handleMat);sph(g,.52,side*.08,0,.07,.07,.06,handleMat);
+  return g;});
+ const pivot=c(cutters,0,0,0,.058,.075,brass,24);pivot.rotation.x=Math.PI/2;
+ // Rope insert is more legible than the distant rig's short hanging section.
+ const upper=rope(insert,0,.29,0,.58),lower=rope(insert,0,-.30,0,.60);
+ const fibers=[];for(let i=0;i<8;i++){const a=i*Math.PI/4;const o=beam(insert,[.025*Math.cos(a),.02,.025*Math.sin(a)],[.08*Math.cos(a),-.065,.08*Math.sin(a)],.006,ropeMat);fibers.push(o);}
+ insert.visible=false;
  const work=groups.work;b(work,0,-.09,0,15,.18,14,floor);b(work,0,3,-4.5,15,6,.24,brick);for(let i=-6;i<=6;i+=3){b(work,i,3,-4.32,.15,6,.23,wood);b(work,i,5.8,-1.9,.18,.25,5.3,wood);}
  for(let x of [-4,0,4]){b(work,x,3.6,-4.31,2.3,1.9,.07,cream);b(work,x,3.6,-4.24,2.12,1.72,.05,glass);b(work,x,3.6,-4.18,.055,1.75,.04,wood);b(work,x,3.6,-4.18,2.1,.055,.04,wood);}
  const freight=G(work,'freight-hoist');freight.position.set(0,0,-.55);for(let x of [-1.45,1.45])b(freight,x,2.7,0,.23,5.4,.28,wood);b(freight,0,5.35,0,3.2,.24,.32,wood);const crate=G(freight,'cargo');b(crate,0,.12,0,2.4,.21,1.3,wood);for(let j=0;j<3;j++){const x=-.72+j*.72;b(crate,x,.58,0,.63,.77,.71,wood);for(let side of [-1,1])b(crate,x+side*.27,.58,.36,.065,.75,.035,iron);}const freightRope=rope(freight,0,3,0,3);
@@ -90,7 +105,13 @@ export function buildEpisode(M,P,add,tbox,box,scene){
  }
  function update(S,f){const w=worldAt(f),{s,u,t,h,release,broken}=w;for(let k of Object.keys(groups))groups[k].visible=k===s.set;
  hero.set(h,release,broken,t);hero.wheel.rotation.z=t*(s.id==='rise'?1.7:.03);
- crate.visible=s.id==='cargo';crate.position.y=.2+1.25*Math.sin(u*Math.PI*.5);freightRope.position.y=(5.2+crate.position.y+.9)/2;freightRope.scale.y=Math.max(.1,5.2-crate.position.y-.9);freightRope.visible=s.id==='cargo';freight.visible=s.id==='cargo'||s.id==='worry';
+ insert.visible=s.id==='cut';if(insert.visible){
+   const a=Math.max(0,Math.min(1,(u-.32)/.50)),k=a*a*(3-2*a);
+   cutters.position.x=.90-.24*k;blades.forEach((g,i)=>g.rotation.z=(i===0?1:-1)*(.38*(1-k)+.012));
+   upper.position.set(0,.29,0);lower.position.set(broken?.12*Math.sin(u*10):0,-.30-(broken?.25*(u-.82)/.18:0),0);lower.rotation.z=broken?.24:0;
+   fibers.forEach(o=>o.visible=broken);
+ }
+ crate.visible=s.id==='cargo'||s.id==='worry';crate.position.y=s.id==='cargo'?.2+1.25*Math.sin(u*Math.PI*.5):1.45;freightRope.position.y=(5.2+crate.position.y+.9)/2;freightRope.scale.y=Math.max(.1,5.2-crate.position.y-.9);freightRope.visible=s.id==='cargo'||s.id==='worry';freight.visible=s.id==='cargo'||s.id==='worry';
  demo.set(.75-.13*release,release,broken,t);
  if(s.set==='shop'){let k=Math.sin(Math.PI*Math.min(1,u*1.4));door.forEach((g,i)=>g.position.x=(i===0?-1:1)*.86*k);}
  }

@@ -29,17 +29,17 @@ export function camAt(f){const w=worldAt(f),{s,u,h}=w;const k=(pos,look,fov=42,r
  case 'hook':A=k([1.7,4.9,5.9],[0,4.1,0],39);B=k([1.2,4.8,6.8],[0,4.1,0],40);break;
  case 'danger':A=k([.8,3.8,5.8],[0,3.75,.2],39);B=k([.4,3.5,5.4],[0,3.8,.2],37,-2);break;
  case 'fair':A=k([5.0,6.3,13.8],[0,3.1,0],47);B=k([2.5,5.6,12.0],[0,3.0,0],44);break;
- case 'cargo':A=k([2.5,3.2,7.3],[0,1.9,0],44);B=k([1.7,2.7,6.5],[0,1.8,0],42);break;
+ case 'cargo':A=k([1.3,3.4,8.0],[0,2.1,-.4],44);B=k([.8,3.0,7.4],[0,2.4,-.4],43);break;
  case 'worry':A=k([1.6,2.5,5.5],[0,1.25,0],41);B=k([.8,2.3,4.9],[0,1.3,0],39);break;
  case 'idea':A=k([.8,2.5,5.2],[-.65,1.25,.1],39);B=k([.6,2.3,4.9],[-.65,1.25,.1],37);break;
  case 'rise':return k([2.0,2.5+h,8.0],[0,h+1.15,0],45);
- case 'cut':A=k([1.2,5.9,4.8],[0,5.2,0],37);B=k([.7,5.6,4.3],[0,5.2,0],35);break;
+ case 'cut':A=k([.85,5.65,2.4],[.10,5.47,-.25],38);B=k([.55,5.59,2.05],[.06,5.46,-.26],36);break;
  case 'stop':return k([1.2+.08*Math.sin(u*35)*Math.exp(-u*7),4.6+h*.13,7.2],[0,h+1.4,0],43,2*Math.exp(-u*7)*Math.sin(u*30));
  case 'safe':A=k([.65,4.4,5.7],[0,3.7,.1],38);B=k([.35,4.3,5.2],[0,3.6,.1],37);break;
  case 'spring':A=k([1.0,3.8,6.5],[0,2.1,0],41);B=k([.35,3.3,5.9],[0,2.0,0],39);break;
  case 'tight':A=k([1.6,3.0,6.2],[0,2.0,0],40);B=k([.3,2.9,5.8],[0,2.0,0],38);break;
  case 'release':A=k([.6,3.1,5.9],[0,2.0,0],39);B=k([.1,2.9,5.5],[0,2.0,0],38);break;
- case 'catch':A=k([2.25,2.9,4.1],[1.0,1.95,0],36);B=k([2.0,2.7,3.7],[1.08,1.95,0],35);break;
+ case 'catch':A=k([1.8,2.55,2.8],[1.25,1.88,-.14],35);B=k([1.6,2.4,2.4],[1.25,1.88,-.14],34);break;
  case 'support':A=k([.4,3.1,6.7],[0,1.4,0],42);B=k([.1,2.6,6.3],[0,1.35,0],41);break;
  case 'simple':A=k([-1.3,3.5,6.7],[0,1.9,0],42);B=k([.1,2.9,5.9],[0,1.9,0],40);break;
  case 'shop':A=k([2.2,3.1,8.8],[0,1.6,0],44);B=k([1.15,2.6,7.8],[0,1.5,0],43);break;
@@ -51,12 +51,15 @@ export const dofAt=f=>{const c=camAt(f);return{focus:Math.hypot(...c.pos.map((v,
 function actor(f,seed,x,y,z,size,pose,mood,shirt,step=0,role='visitor'){const a=idle(f,seed),o={pose,mood,shirt,role,step:q(step),gesture:q(Math.sin(f*.14+seed)*.6,2),tilt:q(a.tilt*.018+.013*Math.sin(f*.09+seed),3),head:q(a.headTilt*.018+.028*Math.sin(f*.12+seed),3),blink:blinkAt(f,seed),look:.3,cap:false,glasses:false};return{key:JSON.stringify(o),draw:p=>drawEngineer(p,o),x,y:y+a.bob,z,s:size,roll:a.tilt*.004,blob:y<.2,shadow:true};}
 export function actorsAt(f){const w=worldAt(f),{s,u,h,t}=w;const a=(seed,x,y,z,sz,pose,mood,shirt,step=0,role='visitor')=>actor(f,seed,x,y,z,sz,pose,mood,shirt,step,role);
  if(s.set==='hall'){
-  let out=[a(1,0,h+.14,.37,1.03,['safe','payoff'].includes(s.id)?'cheer':s.id==='danger'?'point':'idle','happy','#36576c',0,'otis')];
+  if(s.id==='cut')return [];
+  const relief=['safe','payoff'].includes(s.id)||(s.id==='stop'&&u>.55);
+  const mood=relief?'happy':s.id==='stop'?'shock':s.id==='danger'?'worried':'curious';
+  let out=[a(1,0,h+.14,.37,1.03,relief?'cheer':s.id==='danger'?'point':s.id==='stop'?'ears':'idle',mood,'#36576c',0,'otis')];
   if(s.id==='fair'||s.id==='rise'||s.id==='stop'){
    for(let i=0;i<5;i++){const x=-2.7+i*1.35;out.push(a(i+3,x,.05,2.2+.36*(i%2),.78,s.id==='stop'?'ears':'watch',s.id==='stop'?'shock':'curious',['#8b654c','#607b78','#764d59','#5d637b','#ab8057'][i],0,'visitor'));}
   }return out;
  }
- if(s.set==='work'){if(s.id==='cargo')return [a(1,-1.0,.03,.95,.92,'point','curious','#36576c',0,'otis')];return [a(1,-.7,.03,.45,1.02,s.id==='idea'?'point':'think',s.id==='idea'?'happy':'worried','#36576c',0,'otis'),a(2,.8,.03,-.35,.86,'idle','worried','#91674b')];}
+ if(s.set==='work'){if(s.id==='cargo')return [a(1,-1.55,.03,.95,.83,'point','curious','#36576c',0,'otis')];return [a(1,-.7,.03,.45,1.02,s.id==='idea'?'point':'think',s.id==='idea'?'happy':'worried','#36576c',0,'otis'),a(2,.8,.03,-.35,.86,'idle','worried','#91674b')];}
  if(s.set==='shop')return [a(1,-.65,.09,.75,.9,'point','happy','#36576c',0,'otis'),a(2,.65,.09,1.0,.8,'idle','happy','#98596b'),a(4,-1.5+2.3*u,.08,2.3,.75,'idle','happy','#667e65',u*3)];
  return [];
 }
