@@ -29,3 +29,6 @@ Run 46832866275 completed, sampled sheet and 5-second moving preview inspected. 
 
 
 Full render authorized after successful preview; assemble the visual master before final narration synchronization.
+
+
+Render the revised visual master after successful preview 46860402622. Audio alignment and final QA remain separate local steps.
