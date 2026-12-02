@@ -20,6 +20,12 @@ export function buildEpisode(M,P,add,tbox,box,scene){
  const tube=(p,pts,r,mat)=>m(p,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(x=>new THREE.Vector3(...x))),36,r,8,false),mat);
  const groups={};for(const n of ['hall','work','detail','shop','city'])groups[n]=G(scene,n);
  const hall=groups.hall;
+ // Continuous exhibition architecture: opaque distant wall, clerestory and iron gallery.
+ b(hall,0,4.1,-13.1,16,8.2,.22,cream);
+ for(let x=-7;x<=7;x+=1.4){b(hall,x,5.6,-12.91,1.19,4.6,.09,glass);b(hall,x,5.6,-12.83,.045,4.6,.08,green);}
+ for(let y=3.4;y<=7.8;y+=1.1)b(hall,0,y,-12.8,15,.07,.08,green);
+ for(const side of [-1,1]){b(hall,side*6.2,3.0,-5.5,1.6,.22,13,wood);b(hall,side*5.45,3.95,-5.5,.10,.10,13,brass);for(let z=-11.8;z<1;z+=.42)b(hall,side*5.45,3.48,z,.055,.9,.055,green);}
+
  b(hall,0,-.10,0,36,.2,28,floor);
  // Glazed Victorian exhibition hall: repeated iron trusses, mullions and galleries.
  for(let z=-12;z<=-3;z+=3){
@@ -58,7 +64,7 @@ export function buildEpisode(M,P,add,tbox,box,scene){
   const spring=G(cabin,'leaf-spring');
   const leaves=[];for(let j=0;j<19;j++){const o=b(spring,0,0,-.29,.155,.095,.34,j%2?iron:steel);leaves.push(o);}
   const shoes=[-1,1].map(side=>{const o=b(cabin,side*1.03,2.31,-.17,.22,.13,.30,brass);return o});
-  const safetyMark=[-1,1].map(side=>{const o=b(cabin,side*1.24,2.31,-.02,.16,.16,.045,highlight);o.castShadow=false;return o});
+  const safetyMark=[-1,1].map(side=>{const o=c(cabin,side*1.24,2.31,-.005,.047,.045,brass,12);o.rotation.x=Math.PI/2;return o});
   const r1=rope(root,0,0,-.29,1),r2=rope(root,0,0,-.29,1);
   function set(h,rel,broken,phase=0){
    cabin.position.y=h;const span=1.03+.23*rel,arch=.23*(1-rel);
@@ -73,6 +79,9 @@ export function buildEpisode(M,P,add,tbox,box,scene){
   return {root,cabin,set,wheel};
  }
  const hero=rig(hall);
+ // Bolted base plates and diagonal braces make the demonstration a supported machine.
+ for(const side of [-1,1]){b(hall,side*1.48,.055,-.25,.78,.11,1.18,iron);for(const z of [-.68,.18]){c(hall,side*1.48,.13,z,.065,.07,brass,6);}beam(hall,[side*1.48,.15,-1.65],[side*1.48,2.1,-.25],.075,iron);}
+
  // Separate cinematic insert of the demonstration's rope and iron cutting tool.
  // The insert is illustrative, not a reconstruction of a particular historical tool.
  const insert=G(hall,'rope-cut-insert');insert.position.set(0,5.46,-.26);
@@ -92,7 +101,7 @@ export function buildEpisode(M,P,add,tbox,box,scene){
  for(let x of [-4,0,4]){b(work,x,3.6,-4.31,2.3,1.9,.07,cream);b(work,x,3.6,-4.24,2.12,1.72,.05,glass);b(work,x,3.6,-4.18,.055,1.75,.04,wood);b(work,x,3.6,-4.18,2.1,.055,.04,wood);}
  const freight=G(work,'freight-hoist');freight.position.set(0,0,-.55);for(let x of [-1.45,1.45])b(freight,x,2.7,0,.23,5.4,.28,wood);b(freight,0,5.35,0,3.2,.24,.32,wood);const crate=G(freight,'cargo');b(crate,0,.12,0,2.4,.21,1.3,wood);for(let j=0;j<3;j++){const x=-.72+j*.72;b(crate,x,.58,0,.63,.77,.71,wood);for(let side of [-1,1])b(crate,x+side*.27,.58,.36,.065,.75,.035,iron);}const freightRope=rope(freight,0,3,0,3);
  for(let x of [-3.6,3.6]){b(work,x,.8,-2.8,2.0,.13,.9,wood);for(let z of [-2.4,-3.2])b(work,x,.4,z,.13,.8,.13,steel);for(let i=0;i<4;i++)b(work,x-.6+i*.4,.99,-2.8,.27,.24,.3,iron);}
- const detail=groups.detail;b(detail,0,-.1,0,15,.2,15,stone);b(detail,0,3,-4.5,15,6,.25,col('#748b97'));for(let x=-6;x<=6;x+=1.5)b(detail,x,3,-4.35,.018,6,.018,steel);for(let y=.5;y<6;y+=.5)b(detail,0,y,-4.34,14,.018,.018,steel);
+ const detail=groups.detail;b(detail,0,-.1,0,15,.2,15,floor);b(detail,0,3,-4.5,15,6,.25,brick);for(let x=-6;x<=6;x+=3)b(detail,x,3,-4.35,.16,6,.18,wood);for(const x of [-3.6,3.6]){b(detail,x,3.6,-4.22,2.3,1.9,.09,cream);b(detail,x,3.6,-4.15,2.12,1.72,.05,glass);b(detail,x,3.6,-4.10,.06,1.72,.06,wood);b(detail,x,3.6,-4.10,2.12,.06,.06,wood);}
  // Schematic model is scaled and translated so the spring is the visual focal point.
  const demo=rig(detail,{scale:1,detail:true});demo.root.position.y=-1.05;
  const shop=groups.shop;b(shop,0,-.09,0,16,.18,14,stone);b(shop,0,3.5,-3.8,16,7,.25,brick);for(let x of [-3.8,3.8]){b(shop,x,2.3,-3.4,2.4,3.8,.18,wood);for(let j=0;j<4;j++){b(shop,x,.65+j*.86,-3.15,2.2,.10,.68,wood);for(let i=0;i<4;i++)b(shop,x-.78+i*.52,.91+j*.86,-3.14,.36,.4,.32,[cream,green,red,brass][(i+j)%4]);}}
