@@ -26,3 +26,6 @@ QA pending: inspect preview for limbs, wheel occlusion, car proportions, camera 
 
 
 Preview 47045688202 visually inspected. Fix: move finish gate behind the track rather than crossing the camera corridor; widen car shots and preserve subject framing. Second preview required before full render. Uploaded narration duration measured 44.199s (MP3 container padding; visual master 44.167s). No voice retiming.
+
+
+Second preview 47046807711 artifact 15691311504: contact sheet inspected. Finish gate no longer occludes runners; car shots improved, though some peripheral cropping remains. Approved for one full visual render. Final audio mix and playback QA pending.
