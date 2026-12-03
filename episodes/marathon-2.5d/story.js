@@ -2,7 +2,7 @@ import {camFromKeys,idle,blinkAt,q,M,clamp} from './motion.js';
 import {drawRunner} from './episode-cast.js';
 export const FPS=30,TOTAL=1325,DECK=0;
 export const BEATS=[{"id":"hook","a":0,"b":3.36,"set":"road","light":"golden","phrase":"This man nearly won an Olympic marathon..."},{"id":"reveal","a":3.36,"b":5.28,"set":"road","light":"golden","phrase":"by taking a car."},{"id":"heat","a":5.28,"b":10.24,"set":"road","light":"day","phrase":"In nineteen oh four, runners in Saint Louis faced brutal heat and dusty roads."},{"id":"tired","a":10.24,"b":13.84,"set":"road","light":"day","phrase":"Fred Lorz was exhausted just nine miles into the race."},{"id":"climb","a":13.84,"b":15.72,"set":"road","light":"day","phrase":"So he climbed into an automobile"},{"id":"wave","a":15.72,"b":18.08,"set":"road","light":"day","phrase":"and waved at the other runners as he passed."},{"id":"breakdown","a":18.08,"b":20.24,"set":"road","light":"golden","phrase":"But then the car broke down."},{"id":"resume","a":20.24,"b":23.573,"set":"road","light":"day","phrase":"Feeling refreshed, Fred got out and ran the rest of the way."},{"id":"arrival","a":23.573,"b":26.267,"set":"stadium","light":"day","phrase":"When he entered the stadium, the crowd cheered."},{"id":"finish","a":26.267,"b":28.3,"set":"stadium","light":"day","phrase":"He crossed the finish line first!"},{"id":"problem","a":28.3,"b":30.533,"set":"stadium","light":"golden","phrase":"There was just one problem."},{"id":"officials","a":30.533,"b":34.32,"set":"stadium","light":"golden","phrase":"Officials found out about his little shortcut, and he was disqualified."},{"id":"hicks","a":34.32,"b":39.34,"set":"stadium","light":"golden","phrase":"Thomas Hicks, the actual winner, finished the race in almost three and a half hours."},{"id":"boston","a":39.34,"b":42.987,"set":"boston","light":"day","phrase":"And Fred? The following year, he won the Boston Marathon."},{"id":"payoff","a":42.987,"b":44.16,"set":"boston","light":"golden","phrase":"This time, on foot."}];
-export const SHOTS=BEATS.map((s,i)=>({...s,start:s.a,end:s.b,a:Math.round(s.a*30),b:i===BEATS.length-1?TOTAL-1:Math.round(s.b*30)-1,captionY:.73,trans:undefined}));
+export const SHOTS=BEATS.map((s,i)=>({...s,start:s.a,end:s.b,a:Math.round(s.a*30),b:i===BEATS.length-1?TOTAL-1:Math.round(s.b*30)-1,captionY:.72,trans:undefined}));
 export const shotAt=f=>SHOTS.find(s=>f>=s.a&&f<=s.b)||SHOTS[SHOTS.length-1];
 export const progress=(f,s=shotAt(f))=>clamp((f-s.a)/Math.max(1,s.b-s.a));
 export const LIGHTS={
@@ -32,13 +32,13 @@ case'payoff':heroX=.2;break;
 return{s,u,t,carX,carZ,car,speed,heroX,heroZ,run};}
 export function camAt(f){const w=worldAt(f),{s,u,heroX,carX}=w;const k=(pos,look,fov=42,roll=0)=>({pos,look,fov,roll});let a,b;
 switch(s.id){
-case'hook':return k([carX-.9,2.1,5.3],[carX-.45,1.35,0],39,-1.2+u);
-case'reveal':return k([carX+2.0,2.45,7.6],[carX,.95,0],44);
+case'hook':return k([carX-.65,2.35,7.0],[carX-.1,1.1,0],43,-1.2+u);
+case'reveal':return k([carX+1.6,2.55,8.0],[carX,.95,0],45);
 case'heat':return k([heroX+.4,2.1,6.6],[heroX,1.0,.3],43);
 case'tired':a=k([.25,1.8,4.6],[-.25,1.25,.5],37);b=k([.15,1.65,4.0],[0,1.15,.5],35,-2);break;
 case'climb':a=k([1.7,2.0,6.8],[.0,1.0,0],42);b=k([1.1,1.9,5.8],[.2,1.1,0],40);break;
-case'wave':return k([carX+1.5,2.2,7.0],[carX-.15,1.05,0],43);
-case'breakdown':return k([carX+1.8,1.95,5.8],[carX+.18,.95,0],40,Math.sin(u*29)*Math.exp(-u*5)*1.8);
+case'wave':return k([carX+1.1,2.35,8.0],[carX,1.05,0],44);
+case'breakdown':return k([carX+1.6,2.15,7.7],[carX+.12,1.05,0],43,Math.sin(u*29)*Math.exp(-u*5)*1.8);
 case'resume':return k([heroX+.7,2.0,6.5],[heroX,1.0,.25],43);
 case'arrival':return k([heroX+2.0,2.65,7.5],[heroX,1.0,.3],45);
 case'finish':return k([heroX+.35,2.05,5.9],[heroX,1.15,.3],42);

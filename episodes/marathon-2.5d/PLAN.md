@@ -23,3 +23,6 @@ Historical source: https://www.olympics.com/ioc/news/the-strange-case-of-the-st-
 | payoff | 42.987 | 44.16 | This time, on foot. |
 
 QA pending: inspect preview for limbs, wheel occlusion, car proportions, camera corridor, caption safe area, transitions, period setting, dust and smoke. Do not start full render before visual review.
+
+
+Preview 47045688202 visually inspected. Fix: move finish gate behind the track rather than crossing the camera corridor; widen car shots and preserve subject framing. Second preview required before full render. Uploaded narration duration measured 44.199s (MP3 container padding; visual master 44.167s). No voice retiming.

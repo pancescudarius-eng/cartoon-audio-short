@@ -35,8 +35,9 @@ for(let i=0;i<4;i++){let y=.33+i*.55,z=-4.1-i*.95;b(p,0,y,z,24,.6,1.0,wood);b(p,
 b(p,0,2.35,-8.4,24,.2,1.1,brick);for(let x=-11;x<12;x+=2.2)b(p,x,2.9,-8.2,.16,1.3,.16,iron);
 for(let x=-12;x<=12;x+=3){b(p,x,3.6,-7.2,.12,2.9,.12,iron);beam(p,[x,5,-7.2],[x,4.5,-3.3],.09,iron);}
 b(p,0,4.74,-5.25,25,.15,4.4,red);for(let i=0;i<36;i++){let x=-11.5+i*.66,z=-6.5-(i%3)*.65,y=1.8+(i%3)*.35;sph(p,x,y+.55,z,.16,.20,.14,cream);b(p,x,y+.22,z,.27,.39,.25,[green,red,iron,blue][i%4]);}
-for(const z of [-2.75,2.75])b(p,0,1.62,z,.13,3.24,.15,white);
-b(p,0,3.30,0,.20,.18,5.6,white);const banner=sign(p,label,0,3.35,.05,3.5,.66);banner.rotation.y=Math.PI/2;
+// Finish marker remains behind the action, never in front of the runner or camera.
+for(const x of [-2.1,2.1])b(p,x,1.64,-2.86,.13,3.28,.15,white);
+b(p,0,3.3,-2.86,4.35,.15,.18,white);sign(p,label,0,3.35,-2.73,3.65,.64);
 b(p,0,.042,0,.10,.014,5.25,white);
 for(let x=-7;x<=7;x+=1.2){b(p,x,.55,-3.05,.055,1.1,.055,white);b(p,x+.6,.82,-3.05,1.2,.06,.055,white);}
 const ribbon=G(p,'finish ribbon');for(let i=0;i<12;i++)b(ribbon,0,1.06,-2.53+i*.46,.018,.09,.46,red);return ribbon;}
