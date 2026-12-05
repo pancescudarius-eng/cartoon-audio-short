@@ -26,3 +26,6 @@ Use motion.mjs for two-bone IK, distance-based gait, deterministic wind, ballist
 
 ## First preview review — run 47517555923
 Contact sheet inspected. Problems: foreground foliage covers rig on establishing shot; trees too spherical; mine section flat; waterfall visually rigid; water lacks fine surface variation. Revision adds irregular foliage with vertex colors, camera corridor changes, extruded tunnel arch openings, continuous waterfall sheet and time-varying ripples/foam. Verify in another preview before full render. Actual uploaded MP3 container duration 61.231020, mixed decoded duration 61.2 seconds. Sound stems and final mix remain private/local.
+
+## Revised preview gate
+Run 47518493724, artifact 15932062431: inspected contact sheet (all 17 scenes) and eight extracted frames of 3.8 s vortex sample. Rig framing, irregular foliage, tunnel arches and moving waterfall improved; remaining cutaway and environmental geometry deliberately stylized. Vortex is a procedural approximation. Approved for one full render. Local mix_final.wav verified 61.2 s. Final playback/audio/technical QA pending.
