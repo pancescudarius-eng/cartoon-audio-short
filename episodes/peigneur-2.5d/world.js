@@ -46,13 +46,14 @@ for(let i=0;i<ca.count;i++){const x=ca.getX(i),y=ca.getY(i),z=ca.getZ(i),n=.90+.
 canopyGeo.setAttribute('color',new THREE.Float32BufferAttribute(cc,3));canopyGeo.computeVertexNormals();
 const foliageMats=['#3c5635','#53734a','#71834a','#677c42'].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.98,vertexColors:true}));
 const treeList=[];
+const bark=tex('#594838','soil',2,5); const leafGeo=new THREE.PlaneGeometry(.24,.15); const leafMat=new THREE.MeshStandardMaterial({color:'#738b46',side:THREE.DoubleSide,roughness:.95});
 function tree(p,x,z,y=0,scale=1){const root=G(p,'cypress');root.position.set(x,y,z);root.scale.setScalar(scale);const h=3.0+rand()*1.9;
- beam(root,[0,0,0],[.11,h,0],.115,wood);
+ beam(root,[0,0,0],[.11,h,0],.115,bark);
  for(let j=0;j<8;j++){const a=j*2.399,r=.55+rand()*.65,yy=h*.42+j*.23,ex=Math.cos(a)*r,ez=Math.sin(a)*r;
   beam(root,[.07,yy,0],[ex,yy+.58,ez],.040,wood);
   for(let k=0;k<3;k++){let aa=a+k*2.1,cr=.28+rand()*.30,o=mesh(root,canopyGeo,foliageMats[(j+k)%4],ex+Math.cos(aa)*cr,yy+.62+k*.16,ez+Math.sin(aa)*cr);o.scale.set(.51+rand()*.23,.50+rand()*.25,.49+rand()*.24);}
  }
- let top=mesh(root,canopyGeo,foliageMats[1],.11,h+.16,0);top.scale.set(.60,.86,.61);treeList.push({root,x,z});return root;
+ const leaves=new THREE.InstancedMesh(leafGeo,leafMat,240); const dummy=new THREE.Object3D(); for(let k=0;k<240;k++){const a=rand()*6.283,r=.35+rand()*1.25;dummy.position.set(Math.cos(a)*r,h*.48+rand()*h*.65,Math.sin(a)*r);dummy.rotation.set(rand()*6.28,rand()*6.28,rand()*6.28);dummy.scale.setScalar(.6+rand()*.9);dummy.updateMatrix();leaves.setMatrixAt(k,dummy.matrix);} root.add(leaves); let top=mesh(root,canopyGeo,foliageMats[1],.11,h+.16,0);top.scale.set(.60,.86,.61);treeList.push({root,x,z});return root;
 }
 for(let i=0;i<39;i++){let a=i*2.399,r=24+rand()*5;tree(lake,Math.cos(a)*r,Math.sin(a)*r,.3,.75+rand()*.7)}
 // Radially tessellated water surface: animated height and spiral foam paths.
@@ -110,9 +111,9 @@ waterUniform.t.value=t;waterUniform.v.value=v;const pos=geo.attributes.position;
 if(s.set==='lake'){for(let j=0;j<=rings;j++){let r=.12+(R-.12)*j/rings;for(let i=0;i<=segments;i++){let a=i/segments*Math.PI*2,k=j*(segments+1)+i;pos.setY(k,level+depthAt(r,v)+.07*Math.sin(a*7+r*1.9-t*2.5)*Math.min(1,r*.3));}}pos.needsUpdate=true;geo.computeVertexNormals();}
 core.visible=v>.2;core.position.y=level+depthAt(0,v)-.2;core.scale.setScalar(Math.max(.05,v));
 for(let j=0;j<spiral.length;j++){let o=spiral[j];o.visible=v>.04;let arr=o.geometry.attributes.position;for(let i=0;i<84;i++){let q=i/83,r=.65+q*17,a=j*Math.PI*2/spiral.length+q*7.0-t*(.8+v*1.3);arr.setXYZ(i,Math.cos(a)*r,level+depthAt(r,v)+.11,Math.sin(a)*r);}arr.needsUpdate=true;}
-rigRoot.visible=!['refill','barges','shore'].includes(s.id)&&rigSink<.99;rigRoot.position.set(-2.5*(1-rigSink),level-.15-rigSink*5.7,0);rigRoot.rotation.z=-rigSink*.95;rigRoot.rotation.x=.07*Math.sin(t*2)*(v+.1);
+rigRoot.visible=!['refill','barges','shore'].includes(s.id)&&rigSink<=1;rigRoot.position.set(-2.5*(1-rigSink),level-.15-rigSink*9.5,0);rigRoot.rotation.z=-rigSink*.95;rigRoot.rotation.x=.07*Math.sin(t*2)*(v+.1);
 for(let i=0;i<barges.length;i++){let o=barges[i],p=s.id==='barges'?clamp(u*1.8-i*.05):0,r=10.4+(i%3)*1.9-p*10,a=i*2.399-t*(.12+v*.32)-p*1.8;o.visible=s.id==='barges'||s.id==='rig'||s.id==='hook';o.position.set(r*Math.cos(a),level+depthAt(r,v)-p*2.3,r*Math.sin(a));o.rotation.y=-a+Math.PI*.55;o.rotation.z=-p*.75;o.scale.setScalar(.85);}
-for(let i=0;i<lands.length;i++){let o=lands[i],p=s.id==='shore'?smooth(clamp(u*1.7-i*.1)):0;o.visible=s.id==='shore';o.position.set(13-i*.8-p*3.8,level-.2-p*3.4,(i-2.5)*1.7);o.rotation.z=p*.65;}
+for(let i=0;i<lands.length;i++){let o=lands[i],p=s.id==='shore'?smooth(clamp(u*1.7-i*.1)):0;o.visible=s.id==='shore';o.position.set(13-i*.8-p*3.8,level-.2-p*3.4,(i-2.5)*1.7);o.rotation.z=1.45*smooth(p);o.rotation.x=.22*smooth(p);}
 for(const a of treeList)a.root.rotation.z=.018*windAt(a.x,a.z,t,12);
 deckGroup.rotation.z=tilt;shaft.scale.x=1+breach*7;stream.visible=s.id==='breach';stream.scale.x=1+breach*7;stream.position.y=-1.85-.15*Math.sin(t*8);pipe.visible=s.id==='mine'||s.id==='breach';cutWater.visible=s.id!=='payoff';deep.visible=s.id==='payoff';deep.scale.y=.25+.75*smooth(u);deep.position.y=-2.8+deep.scale.y*.6;flood.scale.x=.3+.65*u;flood.position.x=-6+u*5;
 falls.visible=s.id==='fall';fallMap.offset.y=-t*.8;for(let i=0;i<fp.count;i++){let u=.5-fallGeo.attributes.uv.getY(i)+.5,x=fp.getX(i);fp.setZ(i,-1.53+2.85*u+.028*Math.sin(x*13+t*7+u*14)*u);}fp.needsUpdate=true;fallGeo.computeVertexNormals();for(let i=0;i<splash.length;i++){let o=splash[i],phase=(t*1.2+i*.137)%1,pt=ballistic(phase*.56,{origin:[-3.1+(i%12)*.55,-2.44,1.2],velocity:[.12,2.1,.75]});o.visible=s.id==='fall';o.position.set(...pt);o.scale.setScalar(.6+.65*(1-phase));}
