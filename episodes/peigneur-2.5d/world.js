@@ -37,6 +37,10 @@ waterMat.onBeforeCompile=shader=>{
 };
 const lake=sets.lake;
 b(lake,0,-6,0,95,2,95,sediment);
+const terrainGeo=new THREE.PlaneGeometry(150,150,100,100);terrainGeo.rotateX(-Math.PI/2);
+const tp=terrainGeo.attributes.position;for(let i=0;i<tp.count;i++){let x=tp.getX(i),z=tp.getZ(i),r=Math.hypot(x,z);tp.setY(i,r<22?-6: .15+ .42*Math.sin(x*.18)*Math.cos(z*.21)+.16*Math.sin(x*.7+z*.5));}terrainGeo.computeVertexNormals();mesh(lake,terrainGeo,ground);
+
+
 // Shore is a ring of irregular banks, keeping center open for the vortex.
 for(let i=0;i<24;i++){let a=i*Math.PI/12,r=22+2*Math.sin(i*1.9);sph(lake,Math.cos(a)*r,-.15,Math.sin(a)*r,5.5,1.4,5,ground);}
 // Irregular, reusable foliage geometry with per-vertex shading rather than spherical canopies.
@@ -57,6 +61,7 @@ function tree(p,x,z,y=0,scale=1){const root=G(p,'cypress');root.position.set(x,y
 }
 for(let i=0;i<39;i++){let a=i*2.399,r=24+rand()*5;tree(lake,Math.cos(a)*r,Math.sin(a)*r,.3,.75+rand()*.7)}
 // Radially tessellated water surface: animated height and spiral foam paths.
+for(let i=0;i<55;i++){let a=i*2.399,r=32+rand()*35;tree(lake,Math.cos(a)*r,Math.sin(a)*r,.2,.7+rand()*.65);}
 const rings=44,segments=120,R=22,verts=[],idx=[];for(let j=0;j<=rings;j++){let r=.12+(R-.12)*j/rings;for(let i=0;i<=segments;i++){let a=i/segments*Math.PI*2;verts.push(Math.cos(a)*r,0,Math.sin(a)*r);}}for(let j=0;j<rings;j++)for(let i=0;i<segments;i++){let a=j*(segments+1)+i,k=a+segments+1;idx.push(a,k,a+1,k,k+1,a+1)}
 const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setIndex(idx);geo.computeVertexNormals();const surface=mesh(lake,geo,waterMat);surface.castShadow=false;surface.userData.ndSkip=false;
 function depthAt(r,v){return -v*5.2*Math.exp(-r*r/9.5);}
@@ -100,7 +105,9 @@ const mini=rig(section,.34);mini.position.set(0,.46,-1.15);
 const crossGround=b(section,0,-7.0,-5,75,.30,48,sediment);
 for(const x of [-8.2,8.2]){b(section,x,.03,-2,1.0,.2,5.1,ground);}
 
-const mine=sets.mine;b(mine,0,-.12,0,20,.24,12,saltTex);b(mine,0,3,-4.5,20,6,.7,saltTex);b(mine,0,4.7,0,20,.5,12,saltTex);for(let x=-8;x<10;x+=4){b(mine,x,2.3,-2.2,.65,4.6,.65,salt);b(mine,x,4.25,-2.2,1.3,.25,.95,wood);let l=new THREE.PointLight('#ffd18c',17,7,2);l.position.set(x,3.9,-1.9);mine.add(l);sph(mine,x,4,-1.9,.11,.08,.11,new THREE.MeshBasicMaterial({color:'#ffe9a8'}));}const flood=b(mine,-1,.13,-2.5,19,.23,3.1,waterMat);
+const mine=sets.mine;b(mine,0,-.12,0,20,.24,12,saltTex);b(mine,0,3,-4.5,20,6,.7,saltTex);b(mine,0,4.7,0,20,.5,12,saltTex);for(let x=-8;x<10;x+=4){b(mine,x,2.3,-2.2,.65,4.6,.65,salt);b(mine,x,4.25,-2.2,1.3,.25,.95,wood);let l=new THREE.PointLight('#ffd18c',17,7,2);l.position.set(x,3.9,-1.9);mine.add(l);sph(mine,x,4,-1.9,.11,.08,.11,new THREE.MeshBasicMaterial({color:'#ffe9a8'}));}for(let i=0;i<65;i++){let x=-9+rand()*18,y=.2+rand()*4;let o=sph(mine,x,y,-4.05,.35+rand()*.65,.18+rand()*.35,.12+rand()*.28,saltTex);o.rotation.z=rand()*3;}
+for(let i=0;i<35;i++){let x=-9+rand()*18,z=-3+rand()*6;sph(mine,x,.05,z,.08+rand()*.22,.05+rand()*.12,.1+rand()*.2,rock);}
+const flood=b(mine,-1,.13,-2.5,19,.23,3.1,waterMat);
 const shore=sets.shore;b(shore,0,-.14,0,30,.28,20,ground);b(shore,0,-.16,-7,30,.15,5,waterMat);for(let i=0;i<9;i++)tree(shore,-12+i*3,-6.9,.03,.72+rand()*.36);
 const canal=sets.canal;b(canal,0,-3.3,0,33,.6,29,sediment);for(const x of [-8,8]){b(canal,x,.0,-3,8,3.2,24,ground);for(let i=0;i<8;i++)tree(canal,x+(rand()-.5)*3,-13+i*3,1.65,.7+rand()*.5);}b(canal,0,.2,-8,7.6,.7,13,waterMat);b(canal,0,-2.7,5.4,14,.32,13,waterMat);const falls=G(canal,'waterfall');
 // Continuous curved falling sheet with a seamless, vertically scrolling turbulence texture.
@@ -111,7 +118,7 @@ const fallMat=new THREE.MeshStandardMaterial({map:fallMap,color:'#d4e4e6',roughn
 const fallGeo=new THREE.PlaneGeometry(7.5,1,44,28);const fp=fallGeo.attributes.position;
 for(let i=0;i<fp.count;i++){const x=fp.getX(i),u=.5-fp.getY(i);fp.setXYZ(i,x,.48-3.04*u*u,-1.53+2.85*u);}
 fallGeo.computeVertexNormals();let sheet=mesh(falls,fallGeo,fallMat);sheet.castShadow=false;
-const splash=[];for(let i=0;i<34;i++){let o=sph(canal,0,0,0,.11,.13,.11,foam);splash.push(o)}
+const splash=[];for(let i=0;i<110;i++){let o=sph(canal,0,0,0,.11,.13,.11,foam);splash.push(o)}
 const currents=[];for(let i=0;i<18;i++){let o=b(canal,0,.61,0,.065,.012,.7,foam);o.castShadow=false;currents.push(o)}
 function update(S,f){const w=worldAt(f),{s,u,t,vortex:v,level,rigSink,tilt,flow,breach}=w;
 for(const [name,obj] of Object.entries(sets))obj.visible=name===s.set;
@@ -119,12 +126,12 @@ waterUniform.t.value=t;waterUniform.v.value=v;const pos=geo.attributes.position;
 if(s.set==='lake'){for(let j=0;j<=rings;j++){let r=.12+(R-.12)*j/rings;for(let i=0;i<=segments;i++){let a=i/segments*Math.PI*2,k=j*(segments+1)+i;pos.setY(k,level+depthAt(r,v)+.07*Math.sin(a*7+r*1.9-t*2.5)*Math.min(1,r*.3));}}pos.needsUpdate=true;geo.computeVertexNormals();}
 core.visible=v>.2;core.position.y=level+depthAt(0,v)-.2;core.scale.setScalar(Math.max(.05,v));
 for(let j=0;j<spiral.length;j++){let o=spiral[j];o.visible=v>.04;let arr=o.geometry.attributes.position;for(let i=0;i<84;i++){let q=i/83,r=.65+q*17,a=j*Math.PI*2/spiral.length+q*7.0-t*(.8+v*1.3);arr.setXYZ(i,Math.cos(a)*r,level+depthAt(r,v)+.11,Math.sin(a)*r);}arr.needsUpdate=true;}
-rigRoot.visible=!['refill','barges','shore'].includes(s.id)&&rigSink<=1;rigRoot.position.set(-2.5*(1-rigSink),level-.15-rigSink*9.5,0);rigRoot.rotation.z=-rigSink*.95;rigRoot.rotation.x=.07*Math.sin(t*2)*(v+.1);
-for(let i=0;i<barges.length;i++){let o=barges[i],p=s.id==='barges'?clamp(u*1.8-i*.05):0,r=10.4+(i%3)*1.9-p*10,a=i*2.399-t*(.12+v*.32)-p*1.8;o.visible=s.id==='barges'||s.id==='rig'||s.id==='hook';o.position.set(r*Math.cos(a),level+depthAt(r,v)-p*2.3,r*Math.sin(a));o.rotation.y=-a+Math.PI*.55;o.rotation.z=-p*.75;o.scale.setScalar(.85);}
+rigRoot.visible=true;rigRoot.position.set(-2.5*(1-rigSink),level-.15-rigSink*9.5,0);rigRoot.rotation.z=-rigSink*.95;rigRoot.rotation.x=.07*Math.sin(t*2)*(v+.1);
+for(let i=0;i<barges.length;i++){let o=barges[i],p=t>=35.12?1:s.id==='barges'?clamp(u*1.8-i*.05):0,r=10.4+(i%3)*1.9-p*10,a=i*2.399-t*(.12+v*.32)-p*1.8;o.visible=true;o.position.set(r*Math.cos(a),level+depthAt(r,v)-p*2.3,r*Math.sin(a));o.rotation.y=-a+Math.PI*.55;o.rotation.z=-p*.75;o.scale.setScalar(.85);}
 for(let i=0;i<lands.length;i++){let o=lands[i],p=s.id==='shore'?smooth(clamp(u*1.7-i*.1)):0;o.visible=s.id==='shore';o.position.set(13-i*.8-p*3.8,level-.2-p*3.4,(i-2.5)*1.7);o.rotation.z=1.45*smooth(p);o.rotation.x=.22*smooth(p);}
 for(const a of treeList)a.root.rotation.z=.018*windAt(a.x,a.z,t,12);
 deckGroup.rotation.z=tilt;shaft.scale.x=1+breach*7;stream.visible=s.id==='breach';stream.scale.x=1+breach*7;stream.position.y=-1.85-.15*Math.sin(t*8);pipe.visible=s.id==='mine'||s.id==='breach';cutWater.visible=s.id!=='payoff';deep.visible=s.id==='payoff';deep.scale.y=.25+.75*smooth(u);deep.position.y=-2.8+deep.scale.y*.6;flood.scale.x=.3+.65*u;flood.position.x=-6+u*5;
-falls.visible=s.id==='fall';fallMap.offset.y=-t*.8;for(let i=0;i<fp.count;i++){let u=.5-fallGeo.attributes.uv.getY(i)+.5,x=fp.getX(i);fp.setZ(i,-1.53+2.85*u+.028*Math.sin(x*13+t*7+u*14)*u);}fp.needsUpdate=true;fallGeo.computeVertexNormals();for(let i=0;i<splash.length;i++){let o=splash[i],phase=(t*1.2+i*.137)%1,pt=ballistic(phase*.56,{origin:[-3.1+(i%12)*.55,-2.44,1.2],velocity:[.12,2.1,.75]});o.visible=s.id==='fall';o.position.set(...pt);o.scale.setScalar(.6+.65*(1-phase));}
+falls.visible=s.id==='fall';fallMap.offset.y=-t*.8;for(let i=0;i<fp.count;i++){let u=1-fallGeo.attributes.uv.getY(i),x=fp.getX(i);fp.setY(i,.48-3.04*u*u+.055*Math.sin(x*8+t*9+u*17)*u);fp.setZ(i,-1.53+2.85*u+.10*Math.sin(x*13+t*7+u*14)*u);}fp.needsUpdate=true;fallGeo.computeVertexNormals();for(let i=0;i<splash.length;i++){let o=splash[i],phase=(t*1.2+i*.137)%1,pt=ballistic(phase*.56,{origin:[-3.1+(i%12)*.55,-2.44,1.2],velocity:[.12,2.1,.75]});o.visible=s.id==='fall';o.position.set(...pt);o.scale.setScalar(.6+.65*(1-phase));}
 for(let i=0;i<currents.length;i++){const o=currents[i],dir=flow||-1;o.position.set(-3.1+(i%6)*1.22,.61,-12+((i*1.37+t*dir*2.7)%9+9)%9);o.visible=s.id==='reverse'||s.id==='twist';}
 }
 return {update};}
