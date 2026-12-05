@@ -29,3 +29,6 @@ Contact sheet inspected. Problems: foreground foliage covers rig on establishing
 
 ## Revised preview gate
 Run 47518493724, artifact 15932062431: inspected contact sheet (all 17 scenes) and eight extracted frames of 3.8 s vortex sample. Rig framing, irregular foliage, tunnel arches and moving waterfall improved; remaining cutaway and environmental geometry deliberately stylized. Vortex is a procedural approximation. Approved for one full render. Local mix_final.wav verified 61.2 s. Final playback/audio/technical QA pending.
+
+
+Full render requested after successful revised preview build; visual QA pending.
