@@ -10,11 +10,11 @@ const cyl=(p,x,y,z,r,h,m,n=20)=>mesh(p,new THREE.CylinderGeometry(r,r,h,n),m,x,y
 const mat=(color,roughness=.7,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
 const iron=mat('#58636b',.42,.65),steel=mat('#849098',.4,.72),yellow=mat('#c59a43',.65,.2),rust=mat('#814f38',.85),wood=mat('#70523d'),leaf=mat('#4b653e'),leaf2=mat('#71814b'),grass=mat('#71835a'),soil=mat('#796049'),salt=mat('#bcb7a6'),rock=mat('#746b5c'),black=mat('#222b30'),foam=mat('#c8e3df',.45),cream=mat('#e1d8ba'),blue=mat('#577b89');
 function tex(base,kind,rx=1,ry=1){const cv=document.createElement('canvas');cv.width=cv.height=512;const ctx=cv.getContext('2d');ctx.fillStyle=base;ctx.fillRect(0,0,512,512);for(let i=0;i<19000;i++){ctx.fillStyle=rand()<.5?'rgba(0,0,0,.085)':'rgba(255,255,255,.07)';ctx.fillRect(rand()*512,rand()*512,1+rand()*4,1+rand()*3)}if(kind==='salt'){for(let i=0;i<40;i++){ctx.strokeStyle='rgba(78,66,50,.14)';let y=rand()*512;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(512,y+rand()*20-10);ctx.stroke()}}const map=new THREE.CanvasTexture(cv);map.colorSpace=THREE.SRGBColorSpace;map.wrapS=map.wrapT=THREE.RepeatWrapping;map.repeat.set(rx,ry);map.anisotropy=8;return new THREE.MeshStandardMaterial({map,roughness:.88});}
-const ground=tex('#819063','grass',12,12),sediment=tex('#91745b','soil',6,4),saltTex=tex('#b9b29f','salt',5,3),deckMat=tex('#797c76','deck',3,2);
+const ground=tex('#69764b','grass',12,12),sediment=tex('#91745b','soil',6,4),saltTex=tex('#b9b29f','salt',5,3),deckMat=tex('#797c76','deck',3,2);
 const beam=(p,a,z,r,m)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...z),d=B.clone().sub(A);let o=mesh(p,new THREE.CylinderGeometry(r,r,d.length(),8),m,...A.add(B).multiplyScalar(.5).toArray());o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o};
 const sph=(p,x,y,z,rx,ry,rz,m)=>{let o=mesh(p,new THREE.IcosahedronGeometry(1,2),m,x,y,z);o.scale.set(rx,ry,rz);return o};
 const sets=Object.fromEntries(['lake','deck','section','mine','shore','canal'].map(n=>[n,G(scene,n)]));
-const waterMat=new THREE.MeshStandardMaterial({color:'#518b97',roughness:.46,metalness:.025,emissive:'#183c46',emissiveIntensity:.13,side:THREE.DoubleSide});
+const waterMat=new THREE.MeshStandardMaterial({color:'#52645b',roughness:.29,metalness:.04,emissive:'#000000',emissiveIntensity:0,side:THREE.DoubleSide});
 const waterUniform={t:{value:0},v:{value:0}};
 // Stable world-space waves, ripples and foam. Single shader with absolute time.
 waterMat.onBeforeCompile=shader=>{
@@ -27,11 +27,11 @@ waterMat.onBeforeCompile=shader=>{
  float waves=sin(p.x*3.1+p.y*2.1+uTime*1.8)*.45+sin(p.x*7.2-p.y*4.6-uTime*2.4)*.26+sin(p.x*12.3+p.y*8.6+uTime*2.8)*.15;
  diffuseColor.rgb*=1.0+.12*waves;
  float ridges=pow(max(0.,sin(p.x*4.2+p.y*2.3+sin(p.y*1.8-uTime)*1.3+uTime*1.4)),16.);
- diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.39,.62,.65),ridges*.09);
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.43,.48,.43),ridges*.09);
  float r=length(p),ang=atan(p.y,p.x);
  float curls=pow(max(0.,sin(ang*7.-r*2.2+uTime*2.1+sin(r*2.8+uTime)*.23)),13.);
  float vfoam=curls*exp(-r*.075)*uVortex*(.55+.45*sin(r*7.+ang*3.+uTime*3.));
- diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.63,.80,.77),clamp(vfoam*.62,0.,.75));
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.76,.79,.73),clamp(vfoam*.62,0.,.75));
  diffuseColor.rgb*=1.-uVortex*.48*exp(-r*r/6.);
  `);
 };
@@ -59,7 +59,7 @@ for(let i=0;i<39;i++){let a=i*2.399,r=24+rand()*5;tree(lake,Math.cos(a)*r,Math.s
 const rings=44,segments=120,R=22,verts=[],idx=[];for(let j=0;j<=rings;j++){let r=.12+(R-.12)*j/rings;for(let i=0;i<=segments;i++){let a=i/segments*Math.PI*2;verts.push(Math.cos(a)*r,0,Math.sin(a)*r);}}for(let j=0;j<rings;j++)for(let i=0;i<segments;i++){let a=j*(segments+1)+i,k=a+segments+1;idx.push(a,k,a+1,k,k+1,a+1)}
 const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setIndex(idx);geo.computeVertexNormals();const surface=mesh(lake,geo,waterMat);surface.castShadow=false;surface.userData.ndSkip=false;
 function depthAt(r,v){return -v*5.2*Math.exp(-r*r/9.5);}
-const spiral=[];for(let i=0;i<14;i++){const ar=new Float32Array(84*3);let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(ar,3));let o=new THREE.Line(g,new THREE.LineBasicMaterial({color:i%3===0?'#d9ece2':'#80b7bd',transparent:true,opacity:.22}));o.frustumCulled=false;lake.add(o);spiral.push(o);}
+const spiral=[];for(let i=0;i<14;i++){const ar=new Float32Array(84*3);let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(ar,3));let o=new THREE.Line(g,new THREE.LineBasicMaterial({color:i%3===0?'#d9ddd3':'#9ba99c',transparent:true,opacity:.09}));o.frustumCulled=false;lake.add(o);spiral.push(o);}
 const core=mesh(lake,new THREE.CylinderGeometry(.8,1.0,1,36),black,0,-4.8,0);core.visible=false;
 function rig(p,scale=1){const root=G(p,'drilling platform');root.scale.setScalar(scale);
 b(root,0,.12,0,5.8,.46,4.0,iron);b(root,0,.40,0,5.6,.12,3.85,deckMat);
@@ -98,7 +98,7 @@ const canal=sets.canal;b(canal,0,-3.3,0,33,.6,29,sediment);for(const x of [-8,8]
 const fallCanvas=document.createElement('canvas');fallCanvas.width=256;fallCanvas.height=512;const fc=fallCanvas.getContext('2d');fc.fillStyle='#779eaa';fc.fillRect(0,0,256,512);
 for(let i=0;i<480;i++){let x=rand()*256,y=rand()*512,l=12+rand()*170;fc.strokeStyle=i%4===0?'rgba(246,255,255,.55)':'rgba(187,221,222,.27)';fc.lineWidth=.5+rand()*3;for(let off of [-512,0,512]){fc.beginPath();fc.moveTo(x,y+off);fc.quadraticCurveTo(x+3,y+l*.55+off,x-1,y+l+off);fc.stroke();}}
 const fallMap=new THREE.CanvasTexture(fallCanvas);fallMap.colorSpace=THREE.SRGBColorSpace;fallMap.wrapS=fallMap.wrapT=THREE.RepeatWrapping;fallMap.repeat.set(2,1.6);
-const fallMat=new THREE.MeshStandardMaterial({map:fallMap,color:'#d4e4e6',roughness:.51,metalness:0,emissive:'#4b7480',emissiveIntensity:.25,side:THREE.DoubleSide});
+const fallMat=new THREE.MeshStandardMaterial({map:fallMap,color:'#d4e4e6',roughness:.51,metalness:0,emissive:'#4b7480',emissiveIntensity:.02,side:THREE.DoubleSide});
 const fallGeo=new THREE.PlaneGeometry(7.5,1,44,28);const fp=fallGeo.attributes.position;
 for(let i=0;i<fp.count;i++){const x=fp.getX(i),u=.5-fp.getY(i);fp.setXYZ(i,x,.48-3.04*u*u,-1.53+2.85*u);}
 fallGeo.computeVertexNormals();let sheet=mesh(falls,fallGeo,fallMat);sheet.castShadow=false;
