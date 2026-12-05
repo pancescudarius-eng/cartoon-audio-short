@@ -145,3 +145,6 @@ Rewrite the cue table for the story; the synths stay. `audio.py` writes only ste
 - `render.mjs`: Playwright → `renderFrame(f)` → `toDataURL('image/jpeg', .95)` → `frames/f0000.jpg`.
 - `mix.py`: gated-RMS level lock (music and SFX at 50 % of the voice). `finish.sh`: linear loudness gain, limiter, encode, QA.
 - Characters: the Pen API from mromidev/claude-animated-shorts `templates/bridge/toon.ts`, extended in the same module scope by the cast file.
+
+## Cinematic production extension (for new episodes)
+Read [skills/cinematic-shorts/SKILL.md](skills/cinematic-shorts/SKILL.md) and its procedures, then route to [research/SOURCES.md](research/SOURCES.md). Use the opt-in helpers in [production/v2/README.md](production/v2/README.md). Keep the original kit and delivered episodes unchanged. Do not confuse imported reference docs with installed runtime dependencies or verified visual improvements. When the user explicitly delegates the whole project, choose a documented story and proceed autonomously, still observing the visual quality gate and credit authorization.

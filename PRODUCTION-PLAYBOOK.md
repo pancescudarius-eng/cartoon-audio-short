@@ -19,3 +19,7 @@ Version 2026-12-02. Supplemental project preferences and lessons from Bullet Tra
 
 ## Continuous improvement
 For each episode, record defects, verified fixes, rejected approaches, user feedback and reusable assets in an episode-specific QA note. Distinguish rules implemented in code from recommendations and planned work. This file is durable project guidance, not a change to the assistant's model or a guarantee of future viral performance.
+
+
+## 2026-12-05 — cinematic production upgrade
+Use [cinematic-shorts](skills/cinematic-shorts/SKILL.md) for all new episodes, covering lighting, original character design, body motion, facial acting, cameras, realistic environments, lens depth, ensemble acting, physics/VFX and timing/QA. The source library under [research](research/SOURCES.md) is pinned and licensed. The [v2 helpers](production/v2/README.md) are opt-in and must pass both numerical tests and actual preview checks before a full render. Existing episodes/kit are preserved. Future benchmark: side-by-side 3–5 second moving tests for planted gait, hand contact, group reactions, material lighting, foliage and camera clearance. Do not claim that reference study equals visual parity with another channel.
