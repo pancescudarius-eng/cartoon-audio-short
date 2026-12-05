@@ -70,6 +70,14 @@ for(let j=0;j<6;j++){let y=.55+j*.92,k=1-(y-.45)/6.7;beam(root,[x*(.3+.7*k),y,-(
 for(let y=.6;y<=6.1;y+=.9){let k=1-(y-.45)/6.7;for(const z of [-1,1])beam(root,[-1.25*(.3+.7*k),y,z*(.25+.75*k)],[1.25*(.3+.7*k),y,z*(.25+.75*k)],.055,iron);}
 b(root,0,6.45,0,.9,.16,.7,yellow);cyl(root,0,2.65,0,.10,4.8,steel);b(root,-1.9,.94,-1.15,1.1,1.0,1.1,cream);b(root,-1.9,1.03,-.57,.65,.4,.06,blue);b(root,1.9,.71,-1.05,1.25,.55,1.0,rust);return root;}
 const rigRoot=rig(lake,1.2);
+// Shoreline ground cover, instanced for render performance.
+const grassGeo=new THREE.PlaneGeometry(.055,.32);
+const grassMat=new THREE.MeshStandardMaterial({color:'#78864a',side:THREE.DoubleSide,roughness:1});
+const blades=new THREE.InstancedMesh(grassGeo,grassMat,6500);
+const bladeDummy=new THREE.Object3D();
+for(let i=0;i<6500;i++){const a=rand()*Math.PI*2,r=23+rand()*3;bladeDummy.position.set(Math.cos(a)*r,.95+rand()*.25,Math.sin(a)*r);bladeDummy.rotation.set((rand()-.5)*.4,rand()*6.28,(rand()-.5)*.5);bladeDummy.scale.setScalar(.5+rand()*1.5);bladeDummy.updateMatrix();blades.setMatrixAt(i,bladeDummy.matrix);}lake.add(blades);
+for(let i=0;i<90;i++){const a=rand()*6.28,r=22+rand()*4;const o=sph(lake,Math.cos(a)*r,.85,Math.sin(a)*r,.12+rand()*.22,.08+rand()*.14,.12+rand()*.22,rock);o.rotation.y=rand()*6.28;}
+
 function boat(p,tug=false){const root=G(p,tug?'tugboat':'barge');let shape=new THREE.Shape();shape.moveTo(-1.6,-.6);shape.lineTo(1.25,-.6);shape.lineTo(1.65,-.25);shape.lineTo(1.65,.25);shape.lineTo(1.25,.6);shape.lineTo(-1.6,.6);shape.closePath();let hull=mesh(root,new THREE.ExtrudeGeometry(shape,{depth:.38,bevelEnabled:true,bevelSize:.08,bevelThickness:.08,bevelSegments:1}),rust,0,.18,0);hull.rotation.x=-Math.PI/2;b(root,0,.27,0,2.7,.09,1.05,iron);if(tug){b(root,-.3,.73,0,1.1,.85,.85,cream);b(root,.29,.88,0,.06,.34,.64,blue);cyl(root,-.55,1.42,0,.13,.8,black);b(root,-.3,1.20,0,1.25,.10,1.0,iron);}else for(let i=0;i<3;i++)b(root,-.85+i*.78,.5,0,.65,.42,.8,wood);return root;}
 const barges=Array.from({length:12},(_,i)=>boat(lake,i===11));
 const lands=[];for(let i=0;i<6;i++){let o=G(lake,'eroding bank');sph(o,0,-.25,0,1.5,.8,1.1,soil);tree(o,0,0,.2,.7+rand()*.3);lands.push(o)}
