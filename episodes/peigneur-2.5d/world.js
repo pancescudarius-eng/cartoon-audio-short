@@ -119,6 +119,14 @@ const fallGeo=new THREE.PlaneGeometry(7.5,1,44,28);const fp=fallGeo.attributes.p
 for(let i=0;i<fp.count;i++){const x=fp.getX(i),u=.5-fp.getY(i);fp.setXYZ(i,x,.48-3.04*u*u,-1.53+2.85*u);}
 fallGeo.computeVertexNormals();let sheet=mesh(falls,fallGeo,fallMat);sheet.castShadow=false;
 const splash=[];for(let i=0;i<110;i++){let o=sph(canal,0,0,0,.11,.13,.11,foam);splash.push(o)}
+// Dense, geographically plausible Louisiana backdrop for close and medium shots.
+for(const [group,depth,width] of [[deck,-10,42],[shore,-12,48],[canal,-19,52]]){
+ const land=b(group,0,-.55,depth,width,1,13,ground);
+ for(let i=0;i<24;i++){let x=-width*.48+i*width*.96/23;tree(group,x,depth-2-rand()*5,.05,1.3+rand()*.65);}
+ for(let i=0;i<12;i++){let x=-width*.45+i*width*.9/11;sph(group,x,.25,depth+2,1.1+rand(),.5+rand()*.5,.8+rand(),leaf);}
+}
+for(let i=0;i<8;i++){let x=-12+i*3.4;beam(deck,[x,0,-5],[x,1.1,-5],.055,iron);if(i<7)beam(deck,[x,.9,-5],[x+3.4,.9,-5],.035,steel);}
+for(let i=0;i<5;i++){let x=-13+i*6.5; b(shore,x,.65,-10,2.4,1.3,1.7,wood);let roof=mesh(shore,new THREE.CylinderGeometry(0,1.85,.85,4),iron,x,1.65,-10);roof.rotation.y=Math.PI/4;}
 const currents=[];for(let i=0;i<18;i++){let o=b(canal,0,.61,0,.065,.012,.7,foam);o.castShadow=false;currents.push(o)}
 function update(S,f){const w=worldAt(f),{s,u,t,vortex:v,level,rigSink,tilt,flow,breach}=w;
 for(const [name,obj] of Object.entries(sets))obj.visible=name===s.set;
