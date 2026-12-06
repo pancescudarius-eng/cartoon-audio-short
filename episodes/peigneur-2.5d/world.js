@@ -14,7 +14,7 @@ const ground=tex('#69764b','grass',12,12),sediment=tex('#91745b','soil',6,4),sal
 const beam=(p,a,z,r,m)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...z),d=B.clone().sub(A);let o=mesh(p,new THREE.CylinderGeometry(r,r,d.length(),8),m,...A.add(B).multiplyScalar(.5).toArray());o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o};
 const sph=(p,x,y,z,rx,ry,rz,m)=>{let o=mesh(p,new THREE.IcosahedronGeometry(1,2),m,x,y,z);o.scale.set(rx,ry,rz);return o};
 const sets=Object.fromEntries(['lake','deck','section','mine','shore','canal'].map(n=>[n,G(scene,n)]));
-const waterMat=new THREE.MeshStandardMaterial({color:'#52645b',roughness:.29,metalness:.04,emissive:'#000000',emissiveIntensity:0,side:THREE.DoubleSide});
+const waterMat=new THREE.MeshStandardMaterial({color:'#52645b',roughness:.48,metalness:.02,emissive:'#000000',emissiveIntensity:0,side:THREE.DoubleSide});
 const waterUniform={t:{value:0},v:{value:0}};
 // Stable world-space waves, ripples and foam. Single shader with absolute time.
 waterMat.onBeforeCompile=shader=>{
@@ -109,7 +109,7 @@ const mine=sets.mine;b(mine,0,-.12,0,20,.24,12,saltTex);b(mine,0,3,-4.5,20,6,.7,
 for(let i=0;i<35;i++){let x=-9+rand()*18,z=-3+rand()*6;sph(mine,x,.05,z,.08+rand()*.22,.05+rand()*.12,.1+rand()*.2,rock);}
 const flood=b(mine,-1,.13,-2.5,19,.23,3.1,waterMat);
 const shore=sets.shore;b(shore,0,-.14,0,30,.28,20,ground);b(shore,0,-.16,-7,30,.15,5,waterMat);for(let i=0;i<9;i++)tree(shore,-12+i*3,-6.9,.03,.72+rand()*.36);
-const canal=sets.canal;b(canal,0,-3.3,0,33,.6,29,sediment);for(const x of [-8,8]){b(canal,x,.0,-3,8,3.2,24,ground);for(let i=0;i<8;i++)tree(canal,x+(rand()-.5)*3,-13+i*3,1.65,.7+rand()*.5);}b(canal,0,.2,-8,7.6,.7,13,waterMat);b(canal,0,-2.7,5.4,14,.32,13,waterMat);const falls=G(canal,'waterfall');
+const canal=sets.canal;b(canal,0,-3.3,0,33,.6,29,sediment);for(const x of [-8,8]){b(canal,x,-.4,-3,8,2.4,24,sediment);for(let j=0;j<20;j++){let z=-14+j*1.2;sph(canal,x+(rand()-.5)*.8,.85,z,4.0,.65+rand()*.3,1.15,ground);}for(let i=0;i<8;i++)tree(canal,x+(rand()-.5)*3,-13+i*3,1.65,.7+rand()*.5);}b(canal,0,.2,-7.7,7.6,.7,12.4,waterMat);b(canal,0,-2.7,5.4,14,.32,13,waterMat);const falls=G(canal,'waterfall');
 // Continuous curved falling sheet with a seamless, vertically scrolling turbulence texture.
 const fallCanvas=document.createElement('canvas');fallCanvas.width=256;fallCanvas.height=512;const fc=fallCanvas.getContext('2d');fc.fillStyle='#779eaa';fc.fillRect(0,0,256,512);
 for(let i=0;i<480;i++){let x=rand()*256,y=rand()*512,l=12+rand()*170;fc.strokeStyle=i%4===0?'rgba(246,255,255,.55)':'rgba(187,221,222,.27)';fc.lineWidth=.5+rand()*3;for(let off of [-512,0,512]){fc.beginPath();fc.moveTo(x,y+off);fc.quadraticCurveTo(x+3,y+l*.55+off,x-1,y+l+off);fc.stroke();}}
@@ -126,8 +126,8 @@ waterUniform.t.value=t;waterUniform.v.value=v;const pos=geo.attributes.position;
 if(s.set==='lake'){for(let j=0;j<=rings;j++){let r=.12+(R-.12)*j/rings;for(let i=0;i<=segments;i++){let a=i/segments*Math.PI*2,k=j*(segments+1)+i;pos.setY(k,level+depthAt(r,v)+.07*Math.sin(a*7+r*1.9-t*2.5)*Math.min(1,r*.3));}}pos.needsUpdate=true;geo.computeVertexNormals();}
 core.visible=v>.2;core.position.y=level+depthAt(0,v)-.2;core.scale.setScalar(Math.max(.05,v));
 for(let j=0;j<spiral.length;j++){let o=spiral[j];o.visible=v>.04;let arr=o.geometry.attributes.position;for(let i=0;i<84;i++){let q=i/83,r=.65+q*17,a=j*Math.PI*2/spiral.length+q*7.0-t*(.8+v*1.3);arr.setXYZ(i,Math.cos(a)*r,level+depthAt(r,v)+.11,Math.sin(a)*r);}arr.needsUpdate=true;}
-rigRoot.visible=true;rigRoot.position.set(-2.5*(1-rigSink),level-.15-rigSink*9.5,0);rigRoot.rotation.z=-rigSink*.95;rigRoot.rotation.x=.07*Math.sin(t*2)*(v+.1);
-for(let i=0;i<barges.length;i++){let o=barges[i],p=t>=35.12?1:s.id==='barges'?clamp(u*1.8-i*.05):0,r=10.4+(i%3)*1.9-p*10,a=i*2.399-t*(.12+v*.32)-p*1.8;o.visible=true;o.position.set(r*Math.cos(a),level+depthAt(r,v)-p*2.3,r*Math.sin(a));o.rotation.y=-a+Math.PI*.55;o.rotation.z=-p*.75;o.scale.setScalar(.85);}
+rigRoot.visible=true;rigRoot.position.set(-2.5*(1-rigSink),level-.15-(t>=33.04?1:rigSink)*9.5,0);rigRoot.rotation.z=-rigSink*.95;rigRoot.rotation.x=.07*Math.sin(t*2)*(v+.1);
+for(let i=0;i<barges.length;i++){let o=barges[i],p=t>=35.12?1:s.id==='barges'?smooth(clamp(u*1.6-i*.045)):0,r=(10.4+(i%3)*1.9)*(1-p)+.35*p,a=i*2.399-t*(.12+v*.32)-p*1.8;o.visible=true;o.position.set(r*Math.cos(a),level+depthAt(r,v)-p*7.5,r*Math.sin(a));o.rotation.y=-a+Math.PI*.55;o.rotation.z=-p*.75;o.scale.setScalar(.85);}
 for(let i=0;i<lands.length;i++){let o=lands[i],p=s.id==='shore'?smooth(clamp(u*1.7-i*.1)):0;o.visible=s.id==='shore';o.position.set(13-i*.8-p*3.8,level-.2-p*3.4,(i-2.5)*1.7);o.rotation.z=1.45*smooth(p);o.rotation.x=.22*smooth(p);}
 for(const a of treeList)a.root.rotation.z=.018*windAt(a.x,a.z,t,12);
 deckGroup.rotation.z=tilt;shaft.scale.x=1+breach*7;stream.visible=s.id==='breach';stream.scale.x=1+breach*7;stream.position.y=-1.85-.15*Math.sin(t*8);pipe.visible=s.id==='mine'||s.id==='breach';cutWater.visible=s.id!=='payoff';deep.visible=s.id==='payoff';deep.scale.y=.25+.75*smooth(u);deep.position.y=-2.8+deep.scale.y*.6;flood.scale.x=.3+.65*u;flood.position.x=-6+u*5;
