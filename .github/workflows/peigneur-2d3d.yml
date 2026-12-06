@@ -12,6 +12,9 @@ on:
         required: true
         default: false
         type: boolean
+concurrency:
+  group: peigneur-render-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -51,7 +54,7 @@ jobs:
           path: ${{ runner.temp }}/short/out/
           if-no-files-found: error
   render:
-    if: (github.event_name == 'workflow_dispatch' && inputs.full) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[render-full]'))
+    if: github.event_name == 'push' || inputs.full
     needs: preview
     runs-on: ubuntu-24.04
     timeout-minutes: 120
@@ -94,7 +97,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
   finish:
-    if: (github.event_name == 'workflow_dispatch' && inputs.full) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[render-full]'))
+    if: github.event_name == 'push' || inputs.full
     needs: render
     runs-on: ubuntu-24.04
     steps:
@@ -110,6 +113,8 @@ jobs:
           for i in {0..7}; do echo "file 'parts/part-$i.mp4'"; done > list.txt
           ffmpeg -v error -y -f concat -safe 0 -i list.txt -c copy -movflags +faststart Peigneur_2.5D_silent.mp4
           ffprobe -v error -show_entries stream=width,height,r_frame_rate,nb_frames -show_entries format=duration -of json Peigneur_2.5D_silent.mp4
+          python -c 'import json,subprocess; p=json.loads(subprocess.check_output(["ffprobe","-v","error","-select_streams","v:0","-show_streams","-of","json","Peigneur_2.5D_silent.mp4"]))["streams"][0]; assert (p["width"],p["height"],p["r_frame_rate"],int(p["nb_frames"]))==(1080,1920,"30/1",1836),p'
+          ffmpeg -v error -xerror -i Peigneur_2.5D_silent.mp4 -f null -
       - uses: actions/upload-artifact@v4
         with:
           name: Peigneur-2.5D-full-silent
