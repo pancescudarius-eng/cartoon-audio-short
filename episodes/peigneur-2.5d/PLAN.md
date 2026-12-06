@@ -32,3 +32,6 @@ Run 47518493724, artifact 15932062431: inspected contact sheet (all 17 scenes) a
 
 
 Full render requested after successful revised preview build; visual QA pending.
+
+
+Full render of validated caption and continuity revision; remaining stylized waterfall and terrain limitations noted.
