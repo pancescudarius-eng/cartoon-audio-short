@@ -38,9 +38,9 @@ s=s.replace('for (const c of clouds) c.quaternion.copy(camera.quaternion);','for
 s=s.replace('const rtNd = new THREE.WebGLRenderTarget', 'rtColor.samples = 2;\nconst rtNd = new THREE.WebGLRenderTarget')
 # Portrait-safe captions, short phrases, high contrast, slightly left of Shorts controls.
 s=s.replace('const posY = H * captionYRatio;', 'const posY = H * captionYRatio; const captionX = W * .455;')
-s=s.replace('900 88px', '900 82px')
-s=s.replace('hudCtx.lineWidth = 11;', 'hudCtx.lineWidth = 12; hudCtx.lineJoin = "round";')
-s=s.replace('hudCtx.strokeText(chunk.text, W / 2, posY);','''let size=82; while(hudCtx.measureText(chunk.text).width>W*.76 && size>48){size-=2;hudCtx.font="900 "+size+"px Arial Black, Arial, sans-serif";}
+s=s.replace('900 88px', '900 104px')
+s=s.replace('hudCtx.lineWidth = 11;', 'hudCtx.lineWidth = 15; hudCtx.lineJoin = "round";')
+s=s.replace('hudCtx.strokeText(chunk.text, W / 2, posY);','''let size=104; while(hudCtx.measureText(chunk.text).width>W*.82 && size>58){size-=2;hudCtx.font="900 "+size+"px Arial Black, Arial, sans-serif";}
   hudCtx.strokeText(chunk.text, captionX, posY);''')
 s=s.replace("hudCtx.fillStyle = '#ffffff';\n  hudCtx.fillText(chunk.text, W / 2, posY);","hudCtx.fillStyle = '#ffffff';\n  hudCtx.fillText(chunk.text, captionX, posY);")
 # Reduced black outline and vignette, daylight balanced.
