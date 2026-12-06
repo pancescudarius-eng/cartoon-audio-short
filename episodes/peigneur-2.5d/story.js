@@ -42,7 +42,10 @@ case'fall':A=K([5.2,6.5,15],[0,-1.1,0],44);B=K([2.6,5.6,13],[0,-1.4,0],43);break
 case'refill':A=K([12,11,25],[0,0,0],48);B=K([8,8,21],[0,0,0],46);break;
 default:A=K([2,4,22],[0,-2,0],45);B=K([0,2.6,20],[0,-2.7,0],43);break;
 }
-const c=camFromKeys([{f:s.a,...A},{f:s.b,...B}],f,{creep:.00015}); const segment=Math.floor((f-s.a)/54); if(segment%2){c.fov*=.88;} return c;}
+const c=camFromKeys([{f:s.a,...A},{f:s.b,...B}],f,{creep:.00015}); // Keep the horizon high and the action dominant in portrait compositions.
+if(['lake','canal'].includes(s.set)){c.pos[1]+=3.8;c.look[1]-=.7;c.fov*=.94;}
+if(['deck','shore'].includes(s.set)){c.pos[1]+=.65;c.look[1]-=.12;c.fov*=.94;}
+const segment=Math.floor((f-s.a)/54); if(segment%2){c.fov*=.88;} return c;}
 export const dofAt=f=>{const c=camAt(f),s=shotAt(f);return{focus:focusDistance(c.pos,c.look),cinf:['deck','mine','shore'].includes(s.set)?3.0:.8,near:1}};
 function worker(f,seed,x,y,z,sz,pose,mood,shirt,options={}){const a=idle(f,seed),g=options.gait;const o={pose,mood,shirt,seed,helmet:options.helmet!==false,blink:blinkAt(f,seed),gaze:q(options.gaze??0,2),head:q(a.headTilt*.012,3),gesture:q(Math.sin(f*.14+seed),2),legs:g?[g.left.x-g.hipX,g.left.y,g.right.x-g.hipX,g.right.y].map(v=>q(v,3)):null,shoulder:q(g?.shoulderRoll??a.tilt*.01,3)};return{key:JSON.stringify(o),draw:p=>drawWorker(p,o),x,y:y+(g?.hipBob??a.bob*.35),z,s:sz,roll:a.tilt*.002,blob:true,ground:y,tint:options.tint||'#ffffff'};}
 export function actorsAt(f){const w=worldAt(f),{s,u}=w;let out=[];
