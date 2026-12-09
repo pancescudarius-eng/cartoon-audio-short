@@ -1,0 +1,20 @@
+# The First Speeding Ticket — 1896
+Original 2.5D reconstruction, 1080x1920, 30 fps. **Previsualization only until narration is aligned.**
+Historical facts: https://nationalmotormuseum.org.uk/help-centre/motoring-firsts/who-was-the-first-person-to-be-charged-for-a-speeding-office/ and https://www.guinnessworldrecords.com/news/2024/1/bizarre-story-of-the-horseless-carriage-charged-with-first-speeding-offence-763941 .
+Historical appearance is an artistic reconstruction; bell is a humorous imagined detail, not a documented action.
+Research applied: https://github.com/Jbmanllr/agent-skills/tree/main/skills/three-js (directional sun + hemisphere fill, PBR, procedural motion); https://github.com/EL4CTEO/blender-skills/tree/main/skills/blender-animation (blocking, breakdowns, smooth interpolation, overlap and contact stability; not executing Blender).
+## Shot timing (provisional)
+- 0–4.2s hook: A man got a speeding ticket for driving just eight miles an hour.
+- 4.2–8.5s village: It was eighteen ninety-six, in a small English village.
+- 8.5–13.3s limit: Cars were so new that the speed limit in towns was two miles an hour.
+- 13.3–17.4s flag: The law even required a person to walk ahead with a warning flag.
+- 17.4–22s driver: But Walter Arnold drove his horseless carriage at four times the limit.
+- 22–26.4s reaction: A policeman noticed him, and had a very unusual way to give chase.
+- 26.4–30.6s bike: He jumped onto his bicycle and started pedaling.
+- 30.6–36.3s chase: Imagine being chased by the police, and hearing nothing but a bicycle bell.
+- 36.3–40.5s catch: After about five miles, the officer finally caught him.
+- 40.5–45.3s fine: Arnold was fined one shilling for speeding, plus costs.
+- 45.3–51.2s change: Later that year, the law changed, and the speed limit was raised to fourteen miles an hour.
+- 51.2–55s payoff: The first recorded speeding offender had been caught by a bicycle.
+## Audio and visual gates
+Actual voice timestamps required; no narration time stretching. Mix stems with mix.py at −6 dB relative to voice. Camera glides, no dominant empty sky, inspect rider/seat/pedal contacts, side tracking, legible sign, persistent vehicles. Inspect contact sheet and moving sample before full. No external asset downloads or paid voice generation from CI.
