@@ -2,8 +2,8 @@ import {camFromKeys,idle,blinkAt,q} from './motion.js';
 import {smooth,clamp,gaitAt} from './motion.mjs';
 import {PRESETS,focusDistance} from './look.mjs';
 import {drawWorker} from './episode-cast.js';
-export const FPS=30,TOTAL=1650,DECK=0;
-export const BEATS=[["hook",0,4.2,"A man got a speeding ticket for driving just eight miles an hour."],["village",4.2,8.5,"It was eighteen ninety-six, in a small English village."],["limit",8.5,13.3,"Cars were so new that the speed limit in towns was two miles an hour."],["flag",13.3,17.4,"The law even required a person to walk ahead with a warning flag."],["driver",17.4,22,"But Walter Arnold drove his horseless carriage at four times the limit."],["reaction",22,26.4,"A policeman noticed him, and had a very unusual way to give chase."],["bike",26.4,30.6,"He jumped onto his bicycle and started pedaling."],["chase",30.6,36.3,"Imagine being chased by the police, and hearing nothing but a bicycle bell."],["catch",36.3,40.5,"After about five miles, the officer finally caught him."],["fine",40.5,45.3,"Arnold was fined one shilling for speeding, plus costs."],["change",45.3,51.2,"Later that year, the law changed, and the speed limit was raised to fourteen miles an hour."],["payoff",51.2,55,"The first recorded speeding offender had been caught by a bicycle."]];
+export const FPS=30,TOTAL=1510,DECK=0;
+export const BEATS=[["hook",0,4.24,"A man got a speeding ticket for driving just eight miles an hour."],["village",4.24,8,"It was eighteen ninety-six, in a small English village."],["limit",8,12.64,"Cars were so new that the speed limit in towns was two miles an hour."],["flag",12.64,16.72,"The law even required a person to walk ahead with a warning flag."],["driver",16.72,21.6,"But Walter Arnold drove his horseless carriage at four times the limit."],["reaction",21.6,26.16,"A policeman noticed him, and had a very unusual way to give chase."],["bike",26.16,29.44,"He jumped onto his bicycle and started pedaling."],["chase",29.44,34,"Imagine being chased by the police, and hearing nothing but a bicycle bell."],["catch",34,37.6,"After about five miles, the officer finally caught him."],["fine",37.6,41.44,"Arnold was fined one shilling for speeding, plus costs."],["change",41.44,46.64,"Later that year, the law changed, and the speed limit was raised to fourteen miles an hour."],["payoff",46.64,50.333333333333336,"The first recorded speeding offender had been caught by a bicycle."]];
 export const SHOTS=BEATS.map(([id,start,end,phrase],i)=>({id,start,end,phrase,set:'street',light:'day',a:Math.round(start*30),b:Math.round(end*30)-1,captionY:.71}));
 export const shotAt=f=>SHOTS.find(s=>f>=s.a&&f<=s.b)||SHOTS.at(-1);
 export const LIGHTS={day:{...PRESETS.day,az:132,el:43,sky:'#d9e3ed',ground:'#92806c',hemi:1.05,sun:'#fff2dd',sunI:2.05,fog:'#c3cdd0',fogNear:32,fogFar:105,vig:.06,shadowExt:13}};
@@ -36,7 +36,7 @@ case'bike':a=K([bx+1.8,2,5.6],[bx,1.0,1.1],43);b=K([bx+.4,2.2,5.2],[bx,1.1,1.1],
 case'chase':a=K([bx+4,3.2,12],[bx+3.5,1.1,0],46);b=K([bx+2,2.7,10],[bx+3,1.15,0],43);break;
 case'catch':a=K([x+2,2.4,7.8],[x-1,1.1,.5],44);b=K([x+1.4,2.2,6.6],[x-.6,1.2,.5],42);break;
 case'fine':a=K([51,2,5.2],[50.1,1.2,1.1],40);b=K([50.6,1.8,4.2],[50.1,1.25,1.1],37);break;
-case'change':a=K([x+3,3.4,8],[x,1.1,0],44);b=K([x+1,2.5,7],[x,1.1,0],42);break;
+case'change':a=K([x+3,3.4,8],[x,1.1,0],44);b=K([60,2.7,6],[58,1.4,-2.5],39);break;
 default:a=K([51.4,2.6,6.4],[50,.95,.8],44);b=K([50.5,2.3,5.7],[50,1.05,.8],41);
 }
 const c=camFromKeys([{f:s.a,...a},{f:s.b,...b}],f,{creep:.0001});return c;}

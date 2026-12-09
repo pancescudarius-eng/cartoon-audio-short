@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       full:
-        description: Render complete 55-second animation after preview inspection
+        description: Render complete 50-second animation after preview inspection
         required: true
         default: false
         type: boolean
@@ -43,10 +43,10 @@ jobs:
       - name: Test every scene and render moving opening
         working-directory: ${{ runner.temp }}/short
         run: |
-          node render.mjs stills "0,63,125,126,190,254,255,327,398,399,460,521,522,591,659,660,726,791,792,855,917,918,1003,1088,1089,1152,1214,1215,1287,1358,1359,1447,1535,1536,1593,1649"
+          node render.mjs stills "0,63,126,127,183,239,240,309,378,379,440,501,502,574,647,648,716,784,785,834,882,883,951,1019,1020,1074,1127,1128,1185,1242,1243,1321,1398,1399,1454,1509"
           python sheet.py stills out/contact.jpg 4
-          node render.mjs frames "918-1037" 1 0.94
-          ffmpeg -v error -y -framerate 30 -start_number 918 -i frames/f%04d.jpg -c:v libx264 -pix_fmt yuv420p -crf 18 -movflags +faststart out/chase-motion.mp4
+          node render.mjs frames "884-1003" 1 0.94
+          ffmpeg -v error -y -framerate 30 -start_number 884 -i frames/f%04d.jpg -c:v libx264 -pix_fmt yuv420p -crf 18 -movflags +faststart out/chase-motion.mp4
           ffprobe -v error -show_entries stream=width,height,r_frame_rate -show_entries format=duration -of json out/chase-motion.mp4
       - uses: actions/upload-artifact@v4
         with:
@@ -86,8 +86,8 @@ jobs:
         env:
           PART: ${{ matrix.part }}
         run: |
-          start=$((PART*1650/8))
-          end=$(((PART+1)*1650/8-1))
+          start=$((PART*1510/8))
+          end=$(((PART+1)*1510/8-1))
           node render.mjs frames "$start-$end" 1 0.94
           ffmpeg -v error -y -framerate 30 -start_number "$start" -i frames/f%04d.jpg -frames:v "$((end-start+1))" -c:v libx264 -preset fast -crf 17 -pix_fmt yuv420p -movflags +faststart "out/part-$PART.mp4"
       - uses: actions/upload-artifact@v4
@@ -113,7 +113,7 @@ jobs:
           for i in {0..7}; do echo "file 'parts/part-$i.mp4'"; done > list.txt
           ffmpeg -v error -y -f concat -safe 0 -i list.txt -c copy -movflags +faststart First_Speeding_Ticket_silent.mp4
           ffprobe -v error -show_entries stream=width,height,r_frame_rate,nb_frames -show_entries format=duration -of json First_Speeding_Ticket_silent.mp4
-          python -c 'import json,subprocess; p=json.loads(subprocess.check_output(["ffprobe","-v","error","-select_streams","v:0","-show_streams","-of","json","First_Speeding_Ticket_silent.mp4"]))["streams"][0]; assert (p["width"],p["height"],p["r_frame_rate"],int(p["nb_frames"]))==(1080,1920,"30/1",1650),p'
+          python -c 'import json,subprocess; p=json.loads(subprocess.check_output(["ffprobe","-v","error","-select_streams","v:0","-show_streams","-of","json","First_Speeding_Ticket_silent.mp4"]))["streams"][0]; assert (p["width"],p["height"],p["r_frame_rate"],int(p["nb_frames"]))==(1080,1920,"30/1",1510),p'
           ffmpeg -v error -xerror -i First_Speeding_Ticket_silent.mp4 -f null -
       - uses: actions/upload-artifact@v4
         with:

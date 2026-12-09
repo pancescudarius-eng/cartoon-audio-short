@@ -18,3 +18,18 @@ Research applied: https://github.com/Jbmanllr/agent-skills/tree/main/skills/thre
 - 51.2–55s payoff: The first recorded speeding offender had been caught by a bicycle.
 ## Audio and visual gates
 Actual voice timestamps required; no narration time stretching. Mix stems with mix.py at −6 dB relative to voice. Camera glides, no dominant empty sky, inspect rider/seat/pedal contacts, side tracking, legible sign, persistent vehicles. Inspect contact sheet and moving sample before full. No external asset downloads or paid voice generation from CI.
+
+## Locked narration timing
+ElevenLabs original, 50.32 seconds; 1510 frames. Actual provider word timestamps retained in words.js. Narration stays unmodified. Full rendering uses locked shot timings.
+- hook: 0–4.24s
+- village: 4.24–8s
+- limit: 8–12.64s
+- flag: 12.64–16.72s
+- driver: 16.72–21.6s
+- reaction: 21.6–26.16s
+- bike: 26.16–29.44s
+- chase: 29.44–34s
+- catch: 34–37.6s
+- fine: 37.6–41.44s
+- change: 41.44–46.64s
+- payoff: 46.64–50.333333333333336s
