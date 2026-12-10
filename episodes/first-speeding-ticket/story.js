@@ -6,7 +6,7 @@ export const FPS=30,TOTAL=1510,DECK=0;
 export const BEATS=[["hook",0,4.24,"A man got a speeding ticket for driving just eight miles an hour."],["village",4.24,8,"It was eighteen ninety-six, in a small English village."],["limit",8,12.64,"Cars were so new that the speed limit in towns was two miles an hour."],["flag",12.64,16.72,"The law even required a person to walk ahead with a warning flag."],["driver",16.72,21.6,"But Walter Arnold drove his horseless carriage at four times the limit."],["reaction",21.6,26.16,"A policeman noticed him, and had a very unusual way to give chase."],["bike",26.16,29.44,"He jumped onto his bicycle and started pedaling."],["chase",29.44,34,"Imagine being chased by the police, and hearing nothing but a bicycle bell."],["catch",34,37.6,"After about five miles, the officer finally caught him."],["fine",37.6,41.44,"Arnold was fined one shilling for speeding, plus costs."],["change",41.44,46.64,"Later that year, the law changed, and the speed limit was raised to fourteen miles an hour."],["payoff",46.64,50.333333333333336,"The first recorded speeding offender had been caught by a bicycle."]];
 export const SHOTS=BEATS.map(([id,start,end,phrase],i)=>({id,start,end,phrase,set:'street',light:'day',a:Math.round(start*30),b:Math.round(end*30)-1,captionY:.71}));
 export const shotAt=f=>SHOTS.find(s=>f>=s.a&&f<=s.b)||SHOTS.at(-1);
-export const LIGHTS={day:{...PRESETS.day,az:132,el:43,sky:'#d9e3ed',ground:'#92806c',hemi:1.05,sun:'#fff2dd',sunI:2.05,fog:'#c3cdd0',fogNear:32,fogFar:105,vig:.06,shadowExt:13}};
+export const LIGHTS={day:{...PRESETS.day,az:32,el:51,sky:'#ecf5ff',ground:'#c0b29b',hemi:1.65,sun:'#fff5e3',sunI:2.65,fog:'#d7e1e2',fogNear:38,fogFar:120,vig:.025,shadowExt:16}};
 export const lightFor=()=>LIGHTS.day;
 export function worldAt(f){const s=shotAt(f),t=f/30,u=clamp((f-s.a)/Math.max(1,s.b-s.a));let x=0,bx=-5,v=0,bv=0;
 switch(s.id){
@@ -33,22 +33,25 @@ case'flag':a=K([x+3.1,2.3,6.2],[x+1,1.05,0],43);b=K([x+2.1,2.2,5.8],[x+1,1.1,0],
 case'driver':a=K([x+1.6,1.9,4.5],[x,1.22,0],38);b=K([x+.7,2.1,5.3],[x,1.2,0],41);break;
 case'reaction':a=K([11.8,1.9,4.2],[11,1.1,1.9],37);b=K([11.4,1.9,3.7],[11,1.3,1.9],34);break;
 case'bike':a=K([bx+1.8,2,5.6],[bx,1.0,1.1],43);b=K([bx+.4,2.2,5.2],[bx,1.1,1.1],41);break;
-case'chase':a=K([bx+4,3.2,12],[bx+3.5,1.1,0],46);b=K([bx+2,2.7,10],[bx+3,1.15,0],43);break;
+case'chase':a=K([bx+1.0,2.6,8.0],[bx+1.6,1.22,.55],43);b=K([bx+.7,2.5,7.6],[bx+1.4,1.2,.55],42);break;
 case'catch':a=K([x+2,2.4,7.8],[x-1,1.1,.5],44);b=K([x+1.4,2.2,6.6],[x-.6,1.2,.5],42);break;
 case'fine':a=K([51,2,5.2],[50.1,1.2,1.1],40);b=K([50.6,1.8,4.2],[50.1,1.25,1.1],37);break;
 case'change':a=K([x+3,3.4,8],[x,1.1,0],44);b=K([60,2.7,6],[58,1.4,-2.5],39);break;
 default:a=K([51.4,2.6,6.4],[50,.95,.8],44);b=K([50.5,2.3,5.7],[50,1.05,.8],41);
 }
-const c=camFromKeys([{f:s.a,...a},{f:s.b,...b}],f,{creep:.0001});return c;}
+const c=camFromKeys([{f:s.a,...a},{f:s.b,...b}],f,{creep:.0001});
+const q=(f-s.a)/30;const punch=Math.floor(q/1.8)%2;
+if(punch){c.fov*=.91;}
+return c;}
 export const dofAt=f=>{const c=camAt(f);return{focus:focusDistance(c.pos,c.look),cinf:1.6,near:1}};
-function actor(f,seed,x,y,z,sz,pose,mood,shirt,extra={}){const a=idle(f,seed),o={seed,pose,mood,shirt,helmet:false,blink:blinkAt(f,seed),head:q(a.headTilt*.008,3),gaze:.2,gesture:q(Math.sin(f*.14),2),...extra};return{key:JSON.stringify(o),draw:p=>drawWorker(p,o),x,y,z,s:sz,blob:y<.2,roll:a.tilt*.001};}
+function actor(f,seed,x,y,z,sz,pose,mood,shirt,extra={}){const a=idle(f,seed),o={seed,pose,mood,shirt,helmet:false,blink:blinkAt(f,seed),head:q(a.headTilt*.008,3),gaze:.2,gesture:q(Math.sin(f*.14),2),...extra};return{key:JSON.stringify(o),draw:p=>drawWorker(p,o),x,y,z,s:sz,blob:y<.2,roll:a.tilt*.001,...(['drive','cycle'].includes(pose)?{fixedYaw:0}: {})};}
 export function actorsAt(f){const {s,x,bx,t,u,v,bv}=worldAt(f),out=[];
 const ride=['hook','bike','chase','catch'].includes(s.id);
 const stopped=['fine','payoff'].includes(s.id);
-out.push(actor(f,1,x-.40,.65+.016*Math.sin(x*9),.03,.86,'drive','focus','#79604b',{hat:'bowler'}));
-if(ride)out.push(actor(f,2,bx-.15,.42,1.48,.9,'cycle','focus','#26394c',{hat:'police',phase:q(bx/.18,2)}));
+out.push(actor(f,1,x-.50,.5375+Math.min(1,v)*.012*Math.sin(x*10),.12,1,'drive','focus','#79604b',{hat:'bowler'}));
+if(ride)out.push(actor(f,2,bx-.17,.1625,1.61,1,'cycle','focus','#26394c',{hat:'police',phase:q(-bx/.55,3)}));
 if(s.id==='reaction'||stopped)out.push(actor(f,2,s.id==='reaction'?11:50.8,0,1.6,1,s.id==='fine'?'point':'idle','focus','#26394c',{hat:'police'}));
 if(s.id==='flag'){const g=gaitAt(t,{speed:.8,cycleDistance:1.05});out.push(actor(f,3,x+2.1,0,.15,.87,'wave','focus','#6d5440',{hat:'bowler',legs:[g.left.x-g.hipX,g.left.y,g.right.x-g.hipX,g.right.y]}));}
-for(let i=0;i<4;i++){let px=Math.floor(x/9)*9-7+i*5.1;out.push(actor(f,20+i,px,0,-3.3,.80+i*.025,'idle',i%2?'shock':'focus',['#725b46','#536454','#665d66','#89705a'][i],{hat:'bowler'}));}
+for(let i=0;i<18;i++){let px=-8+i*5.5;if(Math.abs(px-x)>12)continue;const phase=t*.7+i,walk=i%3===0;const g=gaitAt(phase,{speed:.65,cycleDistance:1.0});out.push(actor(f,20+i,px+(walk?Math.sin(phase*.35)*.6:0),.035,-3.7,.83+(i%4)*.03,walk?'walk':'idle',i%2?'shock':'focus',['#725b46','#536454','#665d66','#89705a'][i%4],{hat:'bowler',legs:walk?[g.left.x-g.hipX,g.left.y,g.right.x-g.hipX,g.right.y]:null,shoulder:g.shoulderRoll}));}
 return out;}
 export const fxAt=()=>[];

@@ -4,6 +4,19 @@ export function drawWorker(p,o={}){const g=p.g,ink='#23212b',skin='#fffdf6',shir
 const line=(pts,w=14,c=ink)=>{g.beginPath();g.moveTo(...pts[0]);for(const x of pts.slice(1))g.lineTo(...x);g.lineWidth=w;g.strokeStyle=c;g.lineCap='round';g.lineJoin='round';g.stroke()};
 const ell=(x,y,rx,ry,c,sw=7)=>{g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fillStyle=c;g.fill();if(sw){g.lineWidth=sw;g.strokeStyle=ink;g.stroke()}};
 const path=(c,w,fn)=>{g.beginPath();fn(g);g.closePath();g.fillStyle=c;g.fill();if(w){g.lineWidth=w;g.lineJoin='round';g.strokeStyle=ink;g.stroke()}};
+// Side-on seated poses share the exact world-space saddle and crank geometry.
+if(pose==='cycle'||pose==='drive'){
+ const cycle=pose==='cycle', hip=[300,690], shoulder=[cycle?353:325,515], head=[cycle?370:339,389],phase=o.phase||0;
+ for(const i of [1,0]){
+ const a=phase+i*Math.PI,foot=cycle?[300+(.17+.14*Math.cos(a))/.00225,1000-(.39+.14*Math.sin(a)-.1625)/.00225]:[460+i*14,918];
+ const k=twoBoneIK(hip,foot,142,145,1);line([hip,k.joint,k.end],22,i?'#34383d':ink);line([hip,k.joint,k.end],12,i?'#4a5058':'#3b4954');ell(k.end[0]+12,k.end[1],31,12,'#42382e',5);
+ }
+ path(shirt,8,g=>{g.moveTo(shoulder[0]-53,shoulder[1]-13);g.quadraticCurveTo(shoulder[0]+35,shoulder[1]-25,shoulder[0]+47,shoulder[1]+21);g.lineTo(hip[0]+45,hip[1]+15);g.lineTo(hip[0]-42,hip[1]+9);});
+ line([[shoulder[0]+5,535],[hip[0]+18,685]],5,'#4e4841');
+ const grip=cycle?[300+.63/.00225,1000-(1.02-.1625)/.00225]:[478,1000-(1.58-.5375)/.00225];
+ for(const i of [1,0]){const a=[shoulder[0]-i*12,535+i*8],k=twoBoneIK(a,[grip[0]-i*13,grip[1]+i*9],125,125,1);line([a,k.joint,k.end],19);line([a,k.joint],12,shirt);ell(k.end[0],k.end[1],15,16,skin,5);}
+ g.save();g.translate(...head);g.rotate(o.head||0);ell(0,0,117,118,skin,9);ell(-82,13,16,22,skin,6);ell(52,-4,9,o.blink>.5?2:17,ink,0);line([[37,-35],[72,-31]],6);line([[80,49],[98,45]],7);if(cycle){path('#26394c',8,g=>{g.moveTo(-117,-42);g.bezierCurveTo(-115,-159,115,-159,116,-42);});ell(16,-43,136,18,'#25323d',7);ell(37,-94,12,16,'#b4a267',5);}else{path('#34332e',7,g=>{g.moveTo(-95,-58);g.bezierCurveTo(-100,-166,100,-166,95,-58);});ell(0,-59,132,17,'#292927',7);}g.restore();return;
+}
 let lean=pose==='brace'?.08:pose==='walk'?.05:0;
 g.save();g.translate(300,975);g.rotate(lean);g.translate(-300,-975);
 for(const [i,s] of [-1,1].entries()){const root=[300+s*35,739],step=o.legs?o.legs.slice(i*2,i*2+2):[0,0],target=[300+s*45+step[0]*220,949-step[1]*390];if(pose==='brace')target[0]+=s*32; if(pose==='drive'){target[0]+=s*85;target[1]=855;} if(pose==='cycle'){target[0]+=Math.cos((o.phase||0)+i*Math.PI)*67;target[1]=900+Math.sin((o.phase||0)+i*Math.PI)*62;}const k=twoBoneIK(root,target,115,116,s);line([root,k.joint,k.end],20);line([root,k.joint,k.end],11,'#3b4954');ell(k.end[0]+s*10,k.end[1]+8,36,13,'#433c35',6);}

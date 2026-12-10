@@ -46,5 +46,11 @@ s=s.replace("hudCtx.fillStyle = '#ffffff';\n  hudCtx.fillText(chunk.text, W / 2,
 # Reduced black outline and vignette, daylight balanced.
 s=s.replace('edge * 0.48','edge * 0.40')
 s=s.replace('t >= c.s - 0.04 && t <= c.e + 0.08','t >= c.s && t < c.e')
+# V2: use explicitly linear HDR post targets, convert only at display output.
+s=s.replace('colorSpace: THREE.SRGBColorSpace, type: THREE.HalfFloatType','colorSpace: THREE.LinearSRGBColorSpace, type: THREE.HalfFloatType')
+s=s.replace('c.rgb = mix(c.rgb, inkCol, edge * 0.40);','c.rgb = mix(c.rgb, inkCol, edge * 0.22); c.rgb = 1.0 - exp(-max(c.rgb,vec3(0.0))*1.28);')
+s=s.replace('sun.shadow.mapSize.set(2048, 2048)','sun.shadow.mapSize.set(3072, 3072)')
+s=s.replace('sun.shadow.radius = 5.5','sun.shadow.radius = 3.2')
+s=s.replace('Math.atan2(cam.position.x - a.x, cam.position.z - a.z) + (a.yaw || 0)','a.fixedYaw ?? (Math.atan2(cam.position.x - a.x, cam.position.z - a.z) + (a.yaw || 0))')
 main.write_text(s)
 shutil.copyfile(here/'words.js',p/'web'/'words.js')

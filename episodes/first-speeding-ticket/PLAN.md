@@ -33,3 +33,6 @@ ElevenLabs original, 50.32 seconds; 1510 frames. Actual provider word timestamps
 - fine: 37.6–41.44s
 - change: 41.44–46.64s
 - payoff: 46.64–50.333333333333336s
+
+## V2 quality revision — do not deliver unapproved previews
+Fix observed foreground void (continuous textured foundation), front-lit facades, explicit linear HDR pipeline with display conversion, replace malformed triangular cylinder roofs with pitched roofs, seated side-profile actor with shared seat and crank dimensions, sprung vehicle body independent of wheels. Retain all original voice timing and captions. Visually inspect all shots and movement before claiming final quality. Artistic parity with reference not objectively certified by CI.
