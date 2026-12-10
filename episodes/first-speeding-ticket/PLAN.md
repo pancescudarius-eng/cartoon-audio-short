@@ -36,3 +36,6 @@ ElevenLabs original, 50.32 seconds; 1510 frames. Actual provider word timestamps
 
 ## V2 quality revision — do not deliver unapproved previews
 Fix observed foreground void (continuous textured foundation), front-lit facades, explicit linear HDR pipeline with display conversion, replace malformed triangular cylinder roofs with pitched roofs, seated side-profile actor with shared seat and crank dimensions, sprung vehicle body independent of wheels. Retain all original voice timing and captions. Visually inspect all shots and movement before claiming final quality. Artistic parity with reference not objectively certified by CI.
+
+## V3 framing correction
+V2 contact and sampled chase frames inspected: ground void eliminated, but cyclist clipped in moving chase and officer overlaps bicycle in fine scene. V3 alternates tracking close-ups of each vehicle and computes wide reveal distance from actual separation. Park bicycle behind car in stopped scenes. Add small road surface detail. Preview only until visual QA passes.

@@ -15,7 +15,11 @@ for(let i=0;i<18000;i++){g.fillStyle=rand()<.5?'rgba(0,0,0,.08)':'rgba(255,255,2
 const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t;}
 const brick= new THREE.MeshStandardMaterial({map:texture('#a59683','brick'),roughness:.93});
 const cobble=new THREE.MeshStandardMaterial({map:texture('#857f72','cobble'),roughness:.94});
-const roadmat=new THREE.MeshStandardMaterial({map:texture('#aca08c','dirt'),roughness:1});
+const roadMap=texture('#aca08c','dirt');
+const rc=roadMap.image,rg=rc.getContext('2d');
+for(let i=0;i<1450;i++){const x=rand()*512,y=rand()*512,r=.7+rand()*2.2;rg.fillStyle=i%3?'rgba(75,65,49,.15)':'rgba(235,226,204,.24)';rg.beginPath();rg.ellipse(x,y,r,r*.55,rand()*3.14,0,6.283);rg.fill();}
+roadMap.needsUpdate=true;
+const roadmat=new THREE.MeshStandardMaterial({map:roadMap,bumpMap:roadMap,bumpScale:.025,roughness:1});
 const lawn=new THREE.MeshStandardMaterial({map:texture('#566846','dirt'),roughness:1});
 function beam(p,a,c,r,m){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...c),d=B.clone().sub(A),o=mesh(p,new THREE.CylinderGeometry(r,r,d.length(),8),m,...A.add(B).multiplyScalar(.5).toArray());o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o;}
 function panel(p,x,y,z,w,h,label){const cv=document.createElement('canvas');cv.width=512;cv.height=256;let g=cv.getContext('2d');g.fillStyle='#eee4cb';g.fillRect(0,0,512,256);g.strokeStyle='#30332c';g.lineWidth=15;g.strokeRect(12,12,488,232);g.fillStyle='#292e29';g.font='bold 54px Georgia';g.textAlign='center';label.split('|').forEach((l,i)=>g.fillText(l,256,95+i*75));let t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return mesh(p,new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,roughness:.8,side:THREE.DoubleSide}),x,y,z);}
