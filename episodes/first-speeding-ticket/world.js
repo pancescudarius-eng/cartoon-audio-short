@@ -1,5 +1,5 @@
 import * as THREE from './lib/three.module.js';
-import {worldAt} from './story.js';
+import {worldAt,castAt} from './story.js';
 import {seeded01,wheelAngle,windAt} from './motion.mjs';
 export function buildEpisode(M,P,add,tbox,box,scene){
 let seed=1896;const rand=()=>seeded01(seed++);
@@ -105,7 +105,62 @@ beam(root,[-3,0,-2.5],[-3,1.75,-2.5],.05,wood);panel(root,-3,1.65,-2.43,1.25,.84
 beam(root,[58,0,-2.5],[58,1.75,-2.5],.05,wood);panel(root,58,1.65,-2.43,1.4,.84,'NEW LIMIT|14 MPH');
 const flag=group(root,'red warning flag');beam(flag,[0,0,0],[0,2.05,0],.018,wood);const clothGeo=new THREE.PlaneGeometry(.68,.46,18,8);const cloth=mesh(flag,clothGeo,mat('#9f2d25'),.34,1.79,0);cloth.material.side=THREE.DoubleSide;const original=clothGeo.attributes.position.array.slice();
 const dust=[];let dm=new THREE.MeshStandardMaterial({color:'#ad9b7c',transparent:true,opacity:.18,depthWrite:false});for(let i=0;i<28;i++){let o=mesh(root,new THREE.IcosahedronGeometry(.12,1),dm);o.castShadow=false;dust.push(o);}
-function update(S,f){const {s,x,bx,v,bv,t}=worldAt(f);car.position.set(x,0,0);body.position.y=Math.min(1,v)*.012*Math.sin(x*10);body.rotation.x=Math.min(1,v)*.009*Math.sin(x*7);body.rotation.z=Math.min(1,v)*.006*Math.sin(x*11);for(const w of cw)w.o.rotation.z=wheelAngle(x,w.r);
+
+// True 3D character rigs: shared mesh geometry, physically shaded heads,
+// articulated limbs with fixed contact targets. No camera-facing sprites.
+const rigPool=new Map(), sphereGeo=new THREE.SphereGeometry(1,24,16);
+const skin3=mat('#f3eee1',.72), eyes3=mat('#242631',.63), pants3=mat('#34414b',.86), shoes3=mat('#42372c',.72);
+const cap3=mat('#26394c',.72), bowler3=mat('#34332e',.75), trim3=mat('#d6c498',.77);
+const limbGeo=new THREE.CylinderGeometry(.026,.023,1,12), legGeo=new THREE.CylinderGeometry(.034,.028,1,12);
+const torsoGeo=new THREE.CylinderGeometry(.123,.091,1,20), domeGeo=new THREE.SphereGeometry(1,24,12,0,Math.PI*2,0,Math.PI/2);
+const brimGeo=new THREE.CylinderGeometry(1,1,1,32);
+const V=(x,y,z)=>new THREE.Vector3(x,y,z), UP=V(0,1,0);
+function ball(g,m,x,y,z,sx,sy,sz){const o=mesh(g,sphereGeo,m,x,y,z);o.scale.set(sx,sy,sz);return o;}
+function segment(g,m,geo){return mesh(g,geo,m);}
+function connect(o,a,b){const d=b.clone().sub(a);o.position.copy(a).add(b).multiplyScalar(.5);o.scale.y=Math.max(.001,d.length());o.quaternion.setFromUnitVectors(UP,d.normalize());}
+function bend(a,b,l1,l2,preferred){const d=b.clone().sub(a),dist=Math.max(.0001,d.length()),dir=d.divideScalar(dist);const bendDir=preferred.clone().addScaledVector(dir,-preferred.dot(dir));if(bendDir.lengthSq()<.00001)bendDir.set(0,0,1);bendDir.normalize();const along=Math.max(.015,Math.min(dist-.015,(l1*l1-l2*l2+dist*dist)/(2*dist)));const h=Math.sqrt(Math.max(.004,l1*l1-along*along));return a.clone().addScaledVector(dir,along).addScaledVector(bendDir,h);}
+function makeRig(o){const g=group(root,'3D actor '+o.seed), coat=mat(o.shirt||'#79604b',.82);
+ const torso=segment(g,coat,torsoGeo), pelvis=ball(g,coat,0,0,0,.108,.075,.09), neck=segment(g,skin3,limbGeo);
+ const head=group(g,'sculpted head');ball(head,skin3,0,0,0,.264,.272,.247);
+ const eye=[];for(const sign of [-1,1]){const e=ball(head,eyes3,sign*.096,.012,.229,.017,.034,.012);e.rotation.y=sign*.39;eye.push(e);ball(head,skin3,sign*.258,-.012,0,.035,.050,.037);
+ const brow=ball(head,eyes3,sign*.096,.071,.222,.037,.008,.010);brow.rotation.z=sign*.10;brow.rotation.y=sign*.39;}
+ ball(head,skin3,0,-.021,.243,.023,.025,.025);
+ const mouth=ball(head,eyes3,0,-.106,.227,.045,.009,.012);
+ const hat=group(head,'period hat'), hm=o.hat==='police'?cap3:bowler3;
+ const dome=mesh(hat,domeGeo,hm,0,.14,0);dome.scale.set(.247,.195,.235);
+ const brim=mesh(hat,brimGeo,hm,0,.135,.015);brim.scale.set(.286,.031,.264);
+ if(o.hat==='police')ball(hat,brass,0,.244,.190,.034,.044,.014);
+ const arms=[],legs=[];for(let i=0;i<2;i++){arms.push({a:segment(g,coat,limbGeo),b:segment(g,coat,limbGeo),joint:ball(g,coat,0,0,0,.028,.028,.028),hand:ball(g,skin3,0,0,0,.037,.039,.034)});legs.push({a:segment(g,pants3,legGeo),b:segment(g,pants3,legGeo),joint:ball(g,pants3,0,0,0,.032,.032,.032),foot:ball(g,shoes3,0,0,0,.078,.035,.046)});}
+ const buttons=Array.from({length:3},()=>ball(g,brass,0,0,0,.013,.013,.013));const collar=ball(g,trim3,0,0,0,.061,.038,.058);
+ return {g,torso,pelvis,neck,head,eye,mouth,arms,legs,buttons,collar};}
+function updateRig(a,o,r){const {g,torso,pelvis,neck,head,eye,mouth,arms,legs,buttons,collar}=r;g.visible=true;g.position.set(a.x,a.y,a.z);g.scale.setScalar(a.s);g.rotation.y=0;
+ const cycle=o.pose==='cycle',drive=o.pose==='drive',seated=cycle||drive,cz=cycle?-.13:drive?-.12:0;
+ const hip=seated?V(0,cycle?.755:.70,cz):V(0,.565,0);
+ const shoulder=seated?V(cycle?.12:.056,1.075,cz):V(0,1.065,0);
+ const hp=seated?V(cycle?.157:.088,1.365,cz):V(0,1.37,0);
+ connect(torso,hip,shoulder);pelvis.position.copy(hip);connect(neck,shoulder,hp.clone().add(V(0,-.21,0)));
+ head.position.copy(hp);head.rotation.set(0,seated?1.12:0,(o.head||0)*.6);for(const e of eye)e.scale.y=o.blink>.5?.005:.034;mouth.scale.y=o.mood==='shock'?.025:.009;
+ const forward=seated?V(1,0,0):V(0,0,1);
+ for(let i=0;i<3;i++){buttons[i].position.copy(hip).lerp(shoulder,.28+i*.19).addScaledVector(forward,.116);}
+ collar.position.copy(shoulder).addScaledVector(forward,.095);
+ for(let i=0;i<2;i++){const sign=i===0?1:-1;let h=hip.clone().add(seated?V(0,0,sign*.085):V(sign*.081,0,0)),foot,hand;
+ if(cycle){const angle=(o.phase||0)+(sign===1?Math.PI:0);foot=V(.17+.14*Math.cos(angle),.39+.14*Math.sin(angle)-.1625+.035,cz+sign*.14);}
+ else if(drive)foot=V(.40,.27,cz+sign*.18);
+ else {const step=o.legs?o.legs.slice(i*2,i*2+2):[0,0];foot=V(sign*.09+(step[0]||0)*.5,.04+Math.max(0,step[1]||0)*.88,0);}
+ const knee=bend(h,foot,seated?.35:.285,seated?.35:.285,seated?V(1,0,0):V(sign*.25,0,1));
+ const L=legs[i];connect(L.a,h,knee);connect(L.b,knee,foot);L.joint.position.copy(knee);L.foot.position.copy(foot).add(seated?V(.025,0,0):V(0,0,.031));L.foot.rotation.y=seated?0:Math.PI/2;
+ const sh=shoulder.clone().add(seated?V(0,-.015,sign*.105):V(sign*.125,-.025,0));
+ if(cycle)hand=V(.63,1.02-.1625,cz+sign*.25);
+ else if(drive)hand=V(.40,1.58-.5375,cz+sign*.13);
+ else if(o.pose==='point'&&sign===1)hand=V(.43,1.09,.025);
+ else if(o.pose==='wave'&&sign===-1)hand=V(-.33,1.24+.025*(o.gesture||0),.03);
+ else if(o.pose==='walk')hand=V(sign*.19,.68+sign*.10*(o.shoulder||0),.04);
+ else hand=V(sign*.21,.65,.02);
+ const elbow=bend(sh,hand,.29,.29,seated?V(0,-1,0):V(sign,.0,.15)),A=arms[i];connect(A.a,sh,elbow);connect(A.b,elbow,hand);A.joint.position.copy(elbow);A.hand.position.copy(hand);
+ }}
+function updateCast(f){for(const r of rigPool.values())r.g.visible=false;for(const a of castAt(f)){const o=JSON.parse(a.key);let r=rigPool.get(o.seed);if(!r){r=makeRig(o);rigPool.set(o.seed,r);}updateRig(a,o,r);}}
+
+function update(S,f){updateCast(f);const {s,x,bx,v,bv,t}=worldAt(f);car.position.set(x,0,0);body.position.y=Math.min(1,v)*.012*Math.sin(x*10);body.rotation.x=Math.min(1,v)*.009*Math.sin(x*7);body.rotation.z=Math.min(1,v)*.006*Math.sin(x*11);for(const w of cw)w.o.rotation.z=wheelAngle(x,w.r);
 bike.position.set(bx,0,1.48);bike.visible=['hook','reaction','bike','chase','catch','fine','payoff'].includes(s.id);bike.rotation.x=.012*Math.sin(bx*3)*Math.min(1,bv);for(const w of bw)w.rotation.z=wheelAngle(bx,.35);crank.rotation.z=wheelAngle(bx,.55);
 flag.visible=s.id==='flag';flag.position.set(x+2.38,0,.48);const a=clothGeo.attributes.position;for(let i=0;i<a.count;i++){a.setZ(i,.085*Math.sin(original[3*i]*10-t*6)*(original[3*i]+.34));}a.needsUpdate=true;clothGeo.computeVertexNormals();
 for(const g of trees)g.rotation.z=.008*windAt(g.position.x,g.position.z,t,4);

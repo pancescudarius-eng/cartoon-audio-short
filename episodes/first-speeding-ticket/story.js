@@ -39,9 +39,9 @@ case'chase':{
  if(u<.77){const k=(u-.43)/.34;return K([x+.65-.3*k,2.35,7.8],[x,.83,0],44);}
  const center=(x+bx)/2,dist=Math.abs(x-bx)+2.9;
  const z= Math.max(8.5,dist/(2*Math.tan(44*Math.PI/360)*.5625*.86));
- return K([center+.18,2.12,z+.75],[center,1.88,.75],44);
+ return K([center+z*.44,2.05,z*.79+.75],[center,1.35,.75],44);
  }
-case'catch':{const left=bx-.99,right=x+1.55,center=(left+right)/2;const z=Math.max(11.5,(right-left+.65)/(2*Math.tan(44*Math.PI/360)*.5625*.88)+1.48);return K([center,2.35,z],[center,1.78,.7],44);}
+case'catch':{const left=bx-.99,right=x+1.55,center=(left+right)/2; if(u<.48)return K([bx+.7,1.9,6.8],[bx+.20,1.02,1.48],44);const z=Math.max(10.2,(right-left+.65)/(2*Math.tan(44*Math.PI/360)*.5625*.93)+1.48);return K([center+z*.42,2.05,z*.81],[center,1.35,.75],44);}
 case'fine':a=K([51.1,2.2,6.9],[50.65,1.2,1.0],42);b=K([51.4,2.05,6.5],[50.95,1.25,1.2],40);break;
 case'change':a=K([x+3,3.4,8],[x,1.1,0],44);b=K([60,2.7,6],[58,1.4,-2.5],39);break;
 default:{
@@ -57,7 +57,7 @@ if(s.id==='driver')c.fov*=1-.025*Math.sin(Math.PI*u);
 return c;}
 export const dofAt=f=>{const c=camAt(f);return{focus:focusDistance(c.pos,c.look),cinf:1.6,near:1}};
 function actor(f,seed,x,y,z,sz,pose,mood,shirt,extra={}){const a=idle(f,seed),o={seed,pose,mood,shirt,helmet:false,blink:blinkAt(f,seed),head:q(a.headTilt*.008,3),gaze:.2,gesture:q(Math.sin(f*.14),2),...extra};return{key:JSON.stringify(o),draw:p=>drawWorker(p,o),x,y,z,s:sz,blob:y<.2,roll:a.tilt*.001,...(['drive','cycle'].includes(pose)?{fixedYaw:0}: {})};}
-export function actorsAt(f){const {s,x,bx,t,u,v,bv}=worldAt(f),out=[];
+export function castAt(f){const {s,x,bx,t,u,v,bv}=worldAt(f),out=[];
 const ride=['hook','bike','chase','catch'].includes(s.id);
 const stopped=['fine','payoff'].includes(s.id);
 out.push(actor(f,1,x-.50,.5375+Math.min(1,v)*.012*Math.sin(x*10),.12,1,'drive','focus','#79604b',{hat:'bowler'}));
@@ -67,3 +67,6 @@ if(s.id==='flag'){const g=gaitAt(t,{speed:.8,cycleDistance:1.05});out.push(actor
 for(let i=0;i<18;i++){let px=-8+i*5.5;if(Math.abs(px-x)>12)continue;const phase=t*.7+i,walk=i%3===0;const g=gaitAt(phase,{speed:.65,cycleDistance:1.0});out.push(actor(f,20+i,px+(walk?Math.sin(phase*.35)*.6:0),.035,-3.7,.83+(i%4)*.03,walk?'walk':'idle',i%2?'shock':'focus',['#725b46','#536454','#665d66','#89705a'][i%4],{hat:'bowler',legs:walk?[g.left.x-g.hipX,g.left.y,g.right.x-g.hipX,g.right.y]:null,shoulder:g.shoulderRoll}));}
 return out;}
 export const fxAt=()=>[];
+
+// All episode actors are now real scene meshes; the legacy billboard pass is intentionally empty.
+export const actorsAt=()=>[];

@@ -64,3 +64,7 @@ Address V9 review: break repeated terraces with garden gaps, stone walls and shr
 
 ## V11 full candidate
 V11 preview run 48651749928: inspected 36 stills and eight chase samples; continuous ground, readable captions, seated cyclist and vehicle framing acceptable for full-motion candidate. Directional face and garment shading improved; still a stylized 2.5D reconstruction, not reference-identical. Full render for complete motion, transitions and audio QA; not a release approval. Retain the original narration and 1510-frame timing.
+
+
+## V12 3D cast and catch reframe
+Full V11 checked: 1510 frames, continuous ground, readable captions, but cast still flat and catch foreground empty. Recover original 50.376 s MP3 from Library and test mux at 50.333 s without stretching narration. New shared 3D mesh cast, articulated joints, crank-phase pedal targets, handlebar targets, head/hat volume, cast shadows and angled chase/catch coverage. Preview only; inspect before full render.
