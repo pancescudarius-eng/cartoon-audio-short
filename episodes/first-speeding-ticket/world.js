@@ -55,7 +55,7 @@ b(root,x,h-.05,-4.43,5.85,.18,.23,white);
 b(root,x+1.5,h+1.1,-7.7,.58,2,.65,brick);b(root,x+1.5,h+2.15,-7.7,.78,.18,.82,stone);
 for(const wx of [-1.52,1.52])for(const wy of [1.55,3.6]){b(root,x+wx,wy,-4.53,1.15,1.5,.15,white);b(root,x+wx,wy,-4.43,.88,1.26,.08,glass);b(root,x+wx,wy,-4.36,.06,1.3,.09,wood);b(root,x+wx,wy,-4.36,.92,.065,.09,wood);b(root,x+wx,wy-.73,-4.34,1.32,.16,.28,stone);}
 b(root,x,.99,-4.47,.85,1.98,.17,wood);b(root,x,.05,-4.17,1.1,.16,.65,stone);
-if(i%3===0){panel(root,x,2.67,-4.25,2.9,.55,['BAKERY','GENERAL STORE','TEA ROOMS'][(i+30)%3]);const awning=b(root,x,2.24,-3.96,2.9,.075,.92,mat(i%2?'#8f5242':'#69784e'));awning.rotation.x=.18;
+if(i%3===0){panel(root,x,2.67,-4.25,2.9,.55,['BAKERY','GENERAL STORE','TEA ROOMS'][((i+30)/3)%3]);const awning=b(root,x,2.24,-3.96,2.9,.075,.92,mat(i%2?'#8f5242':'#69784e'));awning.rotation.x=.18;
 for(let j=0;j<3;j++){b(root,x-1+j*.82,.23,-4.03,.60,.44,.47,wood);b(root,x-1+j*.82,.47,-4.03,.63,.055,.50,iron);}}
 else {for(const xx of [x-1.6,x+1.6]){b(root,xx,.82,-4.22,1.15,.20,.31,wood);for(let k=0;k<4;k++){const o=mesh(root,new THREE.IcosahedronGeometry(.20,1),mat(k%2?'#637b40':'#49683e'),xx-.36+k*.24,1.04,-4.19);o.scale.set(1,1.3,1);}}}
 
@@ -63,6 +63,13 @@ if(i%2===0){beam(root,[x,0,-2.93],[x,2.9,-2.93],.05,iron);b(root,x,3,-2.93,.26,.
 }
 const trees=[];for(let i=0;i<35;i++){let x=-40+i*5.9,z=-11-rand()*5,g=group(root,'tree');g.position.set(x,0,z);let h=5+rand()*2;beam(g,[0,0,0],[.2,h,0],.18,wood);
 for(let j=0;j<10;j++){let a=j*2.399,rr=.7+rand()*1.4,yy=h*.55+rand()*2;beam(g,[0,yy-.6,0],[Math.cos(a)*rr,yy,Math.sin(a)*rr],.045,wood);let o=mesh(g,new THREE.IcosahedronGeometry(1,2),mat(['#40583a','#536c40','#657347'][j%3]),Math.cos(a)*rr,yy,Math.sin(a)*rr);o.scale.set(1.05+rand(),.8+rand(),1.1+rand());}trees.push(g);}
+// Break up the terrace rhythm with period street trees and recessed garden details.
+for(const x of [-9,9,27,45,63,81,99]){
+ const g=group(root,'street lime');g.position.set(x,0,-3.95);
+ beam(g,[0,0,0],[.09,3.8,0],.115,wood);
+ for(let j=0;j<12;j++){const a=j*2.399,rr=.35+rand()*.65,yy=2.8+rand()*1.35;beam(g,[0,2.45,0],[Math.cos(a)*rr,yy,Math.sin(a)*rr],.035,wood);const o=mesh(g,new THREE.IcosahedronGeometry(.65,2),mat(['#536c40','#657347','#78874d'][j%3]),Math.cos(a)*rr,yy,Math.sin(a)*rr);o.scale.set(1,1.2,1);}
+ trees.push(g);
+}
 b(root,45,-.4,-12,220,.5,20,lawn);
 // Gentle grass verge, paving joints and foreground detail; low enough not to block subjects.
 const blades=new THREE.InstancedMesh(new THREE.PlaneGeometry(.035,.18),new THREE.MeshStandardMaterial({color:'#73834b',side:THREE.DoubleSide,roughness:1}),3800);
@@ -90,7 +97,7 @@ const flag=group(root,'red warning flag');beam(flag,[0,0,0],[0,2.05,0],.018,wood
 const dust=[];let dm=new THREE.MeshStandardMaterial({color:'#ad9b7c',transparent:true,opacity:.18,depthWrite:false});for(let i=0;i<28;i++){let o=mesh(root,new THREE.IcosahedronGeometry(.12,1),dm);o.castShadow=false;dust.push(o);}
 function update(S,f){const {s,x,bx,v,bv,t}=worldAt(f);car.position.set(x,0,0);body.position.y=Math.min(1,v)*.012*Math.sin(x*10);body.rotation.x=Math.min(1,v)*.009*Math.sin(x*7);body.rotation.z=Math.min(1,v)*.006*Math.sin(x*11);for(const w of cw)w.o.rotation.z=wheelAngle(x,w.r);
 bike.position.set(bx,0,1.48);bike.visible=['hook','reaction','bike','chase','catch','fine','payoff'].includes(s.id);bike.rotation.x=.012*Math.sin(bx*3)*Math.min(1,bv);for(const w of bw)w.rotation.z=wheelAngle(bx,.35);crank.rotation.z=wheelAngle(bx,.55);
-flag.visible=s.id==='flag';flag.position.set(x+2.38,0,.08);const a=clothGeo.attributes.position;for(let i=0;i<a.count;i++){a.setZ(i,.085*Math.sin(original[3*i]*10-t*6)*(original[3*i]+.34));}a.needsUpdate=true;clothGeo.computeVertexNormals();
+flag.visible=s.id==='flag';flag.position.set(x+2.38,0,.48);const a=clothGeo.attributes.position;for(let i=0;i<a.count;i++){a.setZ(i,.085*Math.sin(original[3*i]*10-t*6)*(original[3*i]+.34));}a.needsUpdate=true;clothGeo.computeVertexNormals();
 for(const g of trees)g.rotation.z=.008*windAt(g.position.x,g.position.z,t,4);
 for(let i=0;i<dust.length;i++){let o=dust[i],p=(t*.9+i*.137)%1;o.visible=v>0;o.position.set(x-1.1-p*2,.09+p*.3,(i%2?.6:-.6)+(seeded01(i)-.5)*p);o.userData.ndSkip=true;o.scale.setScalar(.3+p*1.8);}
 }

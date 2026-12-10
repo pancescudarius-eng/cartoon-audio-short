@@ -42,3 +42,6 @@ V2 contact and sampled chase frames inspected: ground void eliminated, but cycli
 
 ## V4 review
 V3 contact sheet and eight chase frames inspected: no lower void, tracking improved, but close tracking still clips wheels and wide reveal has excessive foreground. Widen close shots, reframe reveal and catch, vary facades and add subtle face shading. Preview only.
+
+## V5 visual review
+V4 contact sheet and eight chase frames inspected. Chase framing substantially improved; catch vehicles still overlap and flag beat lacks a clear visible flag. V5 preserves separation through braking, widens flag and bicycle framing, moves flag in front of actor, varies shop signage and adds street trees. Preview only.
