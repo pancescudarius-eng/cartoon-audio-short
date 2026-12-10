@@ -77,7 +77,9 @@ for(const x of [-9,9,27,45,63,81,99]){
 b(root,45,-.4,-12,220,.5,20,lawn);
 // Gentle grass verge, paving joints and foreground detail; low enough not to block subjects.
 const blades=new THREE.InstancedMesh(new THREE.PlaneGeometry(.035,.18),new THREE.MeshStandardMaterial({color:'#73834b',side:THREE.DoubleSide,roughness:1}),3800);
-const bd=new THREE.Object3D();for(let i=0;i<3800;i++){bd.position.set(-40+rand()*190,.04,4.9+rand()*4.1);bd.rotation.set((rand()-.5)*.28,rand()*6.28,(rand()-.5)*.35);bd.scale.setScalar(.55+rand()*.8);bd.updateMatrix();blades.setMatrixAt(i,bd.matrix);}blades.receiveShadow=true;root.add(blades);
+const bd=new THREE.Object3D();for(let i=0;i<3800;i++){bd.position.set(-40+rand()*190,.04,4.9+rand()*4.1);bd.rotation.set((rand()-.5)*.28,rand()*6.28,(rand()-.5)*.35);bd.scale.setScalar(.55+rand()*.8);bd.updateMatrix();blades.setMatrixAt(i,bd.matrix);}// Avoid instanced geometry artifacts in the normal/depth pass on software GL.
+// Grass detail is already baked into the textured ground.
+blades.dispose();
 for(let i=-6;i<24;i++){let x=i*6+2.2;
 for(let j=0;j<4;j++)b(root,x+j*.36,.035,3.98,.32,.022,.76,stone);
 if(i%3===0){b(root,x,.19,-3.54,.8,.34,.31,wood);for(let j=0;j<4;j++){let o=mesh(root,new THREE.IcosahedronGeometry(.16,1),mat('#657c44'),x-.3+j*.19,.39,-3.54);o.scale.y=1.3;}}

@@ -26,7 +26,7 @@ default:x=50;bx=47.3;break;
 const K=(pos,look,fov=43,roll=0)=>({pos,look,fov,roll});
 export function camAt(f){const w=worldAt(f),{s,x,bx,u}=w;let a,b;
 switch(s.id){
-case'hook':a=K([x+2.6,2.4,6.6],[x-.4,1.05,0],43);b=K([x+1,2.8,7.3],[x-.6,1.0,0],42);break;
+case'hook':a=K([x+.65,2.4,8.0],[x,1.05,0],43);b=K([x+.4,2.6,8.2],[x,1.0,0],43);break;
 case'village':a=K([x+4.5,4.2,10.6],[x,1.8,0],44);b=K([x+2.6,3.1,8.7],[x,1.58,0],43);break;
 case'limit':a=K([-2.8,2.1,5.4],[-3,1.45,-2.5],36);b=K([-2.4,2,4.8],[-3,1.45,-2.5],35);break;
 case'flag':a=K([x+1.4,2.5,8.5],[x+1.1,1.22,0],44);b=K([x+1.1,2.4,8.2],[x+1.1,1.22,0],44);break;
@@ -35,13 +35,13 @@ case'reaction':a=K([11.8,1.9,4.2],[11,1.1,1.9],37);b=K([11.4,1.9,3.7],[11,1.3,1.
 case'bike':a=K([bx+.9,2.1,6.5],[bx,.85,1.48],44);b=K([bx+.4,2.2,6.2],[bx,.85,1.48],44);break;
 case'chase':{
  // Two motivated side-tracking shots, then reveal both vehicles only when they fit.
- if(u<.43){const k=u/.43;return K([bx+.55-.25*k,2.05,6.1],[bx+.12,.78,1.48],44);}
+ if(u<.43){const k=u/.43;return K([bx+.35-.15*k,2.05,6.65],[bx+.12,.78,1.48],44);}
  if(u<.77){const k=(u-.43)/.34;return K([x+.65-.3*k,2.35,7.8],[x,.83,0],44);}
  const center=(x+bx)/2,dist=Math.abs(x-bx)+2.9;
  const z= Math.max(8.5,dist/(2*Math.tan(44*Math.PI/360)*.5625*.86));
  return K([center+.18,2.12,z+.75],[center,1.65,.75],44);
  }
-case'catch':{const left=bx-.99,right=x+1.55,center=(left+right)/2;const z=Math.max(11.5,(right-left+.65)/(2*Math.tan(44*Math.PI/360)*.5625*.88)+1.48);return K([center,2.35,z],[center,1.12,.7],44);}
+case'catch':{const left=bx-.99,right=x+1.55,center=(left+right)/2;const z=Math.max(11.5,(right-left+.65)/(2*Math.tan(44*Math.PI/360)*.5625*.88)+1.48);return K([center,2.35,z],[center,1.55,.7],44);}
 case'fine':a=K([51.1,2.2,6.9],[50.65,1.2,1.0],42);b=K([51.4,2.05,6.5],[50.95,1.25,1.2],40);break;
 case'change':a=K([x+3,3.4,8],[x,1.1,0],44);b=K([60,2.7,6],[58,1.4,-2.5],39);break;
 default:{

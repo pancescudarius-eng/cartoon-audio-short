@@ -54,3 +54,6 @@ V6 full contact sheet and eight chase sample frames inspected: terrain continuou
 
 ## V8 full-render review
 V7 full artifact inspected at 2-second intervals and chase/catch at 0.5-second intervals. Ground is continuous; catch framing still cuts off cyclist and car because camera keys interpolate moving positions twice. Replace with per-frame bounds camera and include officer in bicycle payoff. Preview before another full render.
+
+## V9 preview QA
+V8 contact sheet and eight chase frames inspected. Catch vehicles fit, but a conspicuous black striped rendering artifact appears in the foreground of the last catch sample. Remove instanced grass blades (retain textured grass), raise catch aim and widen hook and cyclist tracking. Preview only until artifact is absent. Reference files unavailable in this run.
