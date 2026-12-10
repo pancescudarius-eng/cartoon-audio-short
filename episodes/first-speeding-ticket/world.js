@@ -45,6 +45,8 @@ for(let j=0;j<10;j++){const xx=x-2.7+j*.6;b(root,xx,.015,-3.18,.58,.14,.23,curbM
 b(root,x,-.25,-8,6,.4,9,lawn);
 for(let j=0;j<3;j++){const xx=x-2+j*2;b(root,xx,.08,-4.05,.48,.1,.36,stone);}
 
+// Alternate terraces with open gardens and low stone boundary walls.
+if(i%7===4){b(root,x,.43,-4.55,5.6,.86,.48,stone);b(root,x,.91,-4.55,5.7,.12,.58,white);for(let j=0;j<5;j++){const shrub=mesh(root,new THREE.IcosahedronGeometry(.65,2),mat(j%2?'#526a3d':'#64794b'),x-2+j,1.05,-5.35);shrub.scale.set(.9,1.1,.8);}continue;}
 const h=4.7+rand()*1.8,d=4.4;
 const facade=i%5===0?mat('#c4b79b'):i%5===2?mat('#aeb5a1'):i%3===0?stone:brick;
 b(root,x,h/2,-6.8,5.65,h,d,facade);
@@ -58,7 +60,9 @@ for(let k=0;k<8;k++){let zz=-6.8+(k-3.5)*.61;let yy=h+(span-Math.abs(zz+6.8))*Ma
 b(root,x,h-.05,-4.43,5.85,.18,.23,white);
 b(root,x+1.5,h+1.1,-7.7,.58,2,.65,brick);b(root,x+1.5,h+2.15,-7.7,.78,.18,.82,stone);
 for(const wx of [-1.52,1.52])for(const wy of [1.55,3.6]){b(root,x+wx,wy,-4.53,1.15,1.5,.15,white);b(root,x+wx,wy,-4.43,.88,1.26,.08,glass);b(root,x+wx,wy,-4.36,.06,1.3,.09,wood);b(root,x+wx,wy,-4.36,.92,.065,.09,wood);b(root,x+wx,wy-.73,-4.34,1.32,.16,.28,stone);}
-b(root,x,.99,-4.47,.85,1.98,.17,wood);b(root,x,.05,-4.17,1.1,.16,.65,stone);
+b(root,x,.99,-4.47,.85,1.98,.17,wood);
+if(i%2===1){for(const yy of [.48,1.32])b(root,x,yy,-4.36,.63,.54,.045,leather);mesh(root,new THREE.SphereGeometry(.045,12,8),brass,x+.29,1.02,-4.29);}
+if(i%4===2){for(const xx of [x-1.52,x+1.52]){b(root,xx-.67,3.6,-4.33,.25,1.25,.12,wood);b(root,xx+.67,3.6,-4.33,.25,1.25,.12,wood);}}b(root,x,.05,-4.17,1.1,.16,.65,stone);
 if(i%3===0){panel(root,x,2.67,-4.25,2.9,.55,['BAKERY','GENERAL STORE','TEA ROOMS'][((i+30)/3)%3]);const awning=b(root,x,2.24,-3.96,2.9,.075,.92,mat(i%2?'#8f5242':'#69784e'));awning.rotation.x=.18;
 for(let j=0;j<3;j++){b(root,x-1+j*.82,.23,-4.03,.60,.44,.47,wood);b(root,x-1+j*.82,.47,-4.03,.63,.055,.50,iron);}}
 else {for(const xx of [x-1.6,x+1.6]){b(root,xx,.82,-4.22,1.15,.20,.31,wood);for(let k=0;k<4;k++){const o=mesh(root,new THREE.IcosahedronGeometry(.20,1),mat(k%2?'#637b40':'#49683e'),xx-.36+k*.24,1.04,-4.19);o.scale.set(1,1.3,1);}}}

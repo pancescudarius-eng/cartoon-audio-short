@@ -39,9 +39,9 @@ case'chase':{
  if(u<.77){const k=(u-.43)/.34;return K([x+.65-.3*k,2.35,7.8],[x,.83,0],44);}
  const center=(x+bx)/2,dist=Math.abs(x-bx)+2.9;
  const z= Math.max(8.5,dist/(2*Math.tan(44*Math.PI/360)*.5625*.86));
- return K([center+.18,2.12,z+.75],[center,1.65,.75],44);
+ return K([center+.18,2.12,z+.75],[center,1.88,.75],44);
  }
-case'catch':{const left=bx-.99,right=x+1.55,center=(left+right)/2;const z=Math.max(11.5,(right-left+.65)/(2*Math.tan(44*Math.PI/360)*.5625*.88)+1.48);return K([center,2.35,z],[center,1.55,.7],44);}
+case'catch':{const left=bx-.99,right=x+1.55,center=(left+right)/2;const z=Math.max(11.5,(right-left+.65)/(2*Math.tan(44*Math.PI/360)*.5625*.88)+1.48);return K([center,2.35,z],[center,1.78,.7],44);}
 case'fine':a=K([51.1,2.2,6.9],[50.65,1.2,1.0],42);b=K([51.4,2.05,6.5],[50.95,1.25,1.2],40);break;
 case'change':a=K([x+3,3.4,8],[x,1.1,0],44);b=K([60,2.7,6],[58,1.4,-2.5],39);break;
 default:{

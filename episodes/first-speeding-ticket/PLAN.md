@@ -57,3 +57,6 @@ V7 full artifact inspected at 2-second intervals and chase/catch at 0.5-second i
 
 ## V9 preview QA
 V8 contact sheet and eight chase frames inspected. Catch vehicles fit, but a conspicuous black striped rendering artifact appears in the foreground of the last catch sample. Remove instanced grass blades (retain textured grass), raise catch aim and widen hook and cyclist tracking. Preview only until artifact is absent. Reference files unavailable in this run.
+
+## V10 preview
+Address V9 review: break repeated terraces with garden gaps, stone walls and shrubs, add door panels and shutters, raise wide chase and catch composition without changing fit distance. Preview required; character depth and physical contact still need review. No audio changes.
