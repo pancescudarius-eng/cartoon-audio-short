@@ -18,9 +18,13 @@ const cobble=new THREE.MeshStandardMaterial({map:texture('#857f72','cobble'),rou
 const roadMap=texture('#aca08c','dirt');
 const rc=roadMap.image,rg=rc.getContext('2d');
 for(let i=0;i<1450;i++){const x=rand()*512,y=rand()*512,r=.7+rand()*2.2;rg.fillStyle=i%3?'rgba(75,65,49,.15)':'rgba(235,226,204,.24)';rg.beginPath();rg.ellipse(x,y,r,r*.55,rand()*3.14,0,6.283);rg.fill();}
+// Larger, low-contrast surface variation and irregular aggregate on the foreground.
+for(let i=0;i<190;i++){const x=rand()*512,y=rand()*512,rx=4+rand()*19,ry=2+rand()*7;rg.fillStyle=i%2?'rgba(75,63,46,.045)':'rgba(242,228,199,.065)';rg.beginPath();rg.ellipse(x,y,rx,ry,rand()*3.14,0,6.283);rg.fill();}
 roadMap.needsUpdate=true;
 const roadmat=new THREE.MeshStandardMaterial({map:roadMap,bumpMap:roadMap,bumpScale:.025,roughness:1});
-const lawn=new THREE.MeshStandardMaterial({map:texture('#566846','dirt'),roughness:1});
+const lawnMap=texture('#657646','dirt'),lc=lawnMap.image.getContext('2d');
+for(let i=0;i<10000;i++){lc.strokeStyle=['#687943','#7a894f','#4f653b','#8e9255'][i%4];const x=rand()*512,y=rand()*512;lc.lineWidth=.6+rand();lc.beginPath();lc.moveTo(x,y);lc.lineTo(x+(rand()-.5)*5,y-2-rand()*5);lc.stroke();}lawnMap.needsUpdate=true;
+const lawn=new THREE.MeshStandardMaterial({map:lawnMap,bumpMap:lawnMap,bumpScale:.035,roughness:1});
 function beam(p,a,c,r,m){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...c),d=B.clone().sub(A),o=mesh(p,new THREE.CylinderGeometry(r,r,d.length(),8),m,...A.add(B).multiplyScalar(.5).toArray());o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o;}
 function panel(p,x,y,z,w,h,label){const cv=document.createElement('canvas');cv.width=512;cv.height=256;let g=cv.getContext('2d');g.fillStyle='#eee4cb';g.fillRect(0,0,512,256);g.strokeStyle='#30332c';g.lineWidth=15;g.strokeRect(12,12,488,232);g.fillStyle='#292e29';g.font='bold 54px Georgia';g.textAlign='center';label.split('|').forEach((l,i)=>g.fillText(l,256,95+i*75));let t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return mesh(p,new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,roughness:.8,side:THREE.DoubleSide}),x,y,z);}
 // Continuous ground under every camera ray, no exposed sky below the sidewalk.

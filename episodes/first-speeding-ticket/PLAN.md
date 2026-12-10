@@ -48,3 +48,6 @@ V4 contact sheet and eight chase frames inspected. Chase framing substantially i
 
 ## V6 visual QA
 V5 contact sheet and eight sampled chase frames: continuous terrain and readable light, but captions cross wheels, catch staging crowds vehicles, arbitrary lens punches interrupt continuity, and standing faces remain flat. Lower camera aim for chase/bike to reserve caption space, increase stopping separation, remove arbitrary lens jumps, shade standing faces and seated coats. Preview required before full render.
+
+## V7 delivery candidate
+V6 full contact sheet and eight chase sample frames inspected: terrain continuous and front-lit, rider and car tracking readable. V7 tightens village framing, raises wide reveal composition and makes the last shot land on the bicycle. Adds procedural grass blades and subtle road variation. Full render candidate; inspect actual assembled clip before release. Retain original narration and captions.
