@@ -41,12 +41,12 @@ case'chase':{
  const z= Math.max(8.5,dist/(2*Math.tan(44*Math.PI/360)*.5625*.86));
  return K([center+.18,2.12,z+.75],[center,1.65,.75],44);
  }
-case'catch':a=K([x+.4,2.5,9.3],[x-.9,1.2,.7],44);b=K([x+.5,2.3,8.2],[x-.5,1.2,.7],44);break;
+case'catch':{const left=bx-.99,right=x+1.55,center=(left+right)/2;const z=Math.max(11.5,(right-left+.65)/(2*Math.tan(44*Math.PI/360)*.5625*.88)+1.48);return K([center,2.35,z],[center,1.12,.7],44);}
 case'fine':a=K([51.1,2.2,6.9],[50.65,1.2,1.0],42);b=K([51.4,2.05,6.5],[50.95,1.25,1.2],40);break;
 case'change':a=K([x+3,3.4,8],[x,1.1,0],44);b=K([60,2.7,6],[58,1.4,-2.5],39);break;
 default:{
  // Payoff: establish the stopped pair, then land on the bicycle as the final word arrives.
- if(u>.56){const k=(u-.56)/.44;return K([bx+.18,1.52,5.8-.22*k],[bx+.12,.63,1.48],42);}
+ if(u>.56){const k=(u-.56)/.44;return K([bx+.45,1.85,7.2-.22*k],[bx+.48,.95,1.48],44);}
  a=K([48.8,2.35,10.6],[48.9,1.22,.75],44);b=K([48.5,2.2,9.8],[48.7,1.15,.75],43);
  break;}
 }
@@ -62,7 +62,7 @@ const ride=['hook','bike','chase','catch'].includes(s.id);
 const stopped=['fine','payoff'].includes(s.id);
 out.push(actor(f,1,x-.50,.5375+Math.min(1,v)*.012*Math.sin(x*10),.12,1,'drive','focus','#79604b',{hat:'bowler'}));
 if(ride)out.push(actor(f,2,bx-.17,.1625,1.61,1,'cycle','focus','#26394c',{hat:'police',phase:q(-bx/.55,3)}));
-if(s.id==='reaction'||stopped)out.push(actor(f,2,s.id==='reaction'?11:51.35,0,2.15,1,s.id==='fine'?'point':'idle','focus','#26394c',{hat:'police'}));
+if(s.id==='reaction'||stopped)out.push(actor(f,2,s.id==='reaction'?11:s.id==='payoff'?48.65:51.35,0,2.15,1,s.id==='fine'?'point':'idle','focus','#26394c',{hat:'police'}));
 if(s.id==='flag'){const g=gaitAt(t,{speed:.8,cycleDistance:1.05});out.push(actor(f,3,x+2.1,0,.15,.87,'wave','focus','#6d5440',{hat:'bowler',legs:[g.left.x-g.hipX,g.left.y,g.right.x-g.hipX,g.right.y]}));}
 for(let i=0;i<18;i++){let px=-8+i*5.5;if(Math.abs(px-x)>12)continue;const phase=t*.7+i,walk=i%3===0;const g=gaitAt(phase,{speed:.65,cycleDistance:1.0});out.push(actor(f,20+i,px+(walk?Math.sin(phase*.35)*.6:0),.035,-3.7,.83+(i%4)*.03,walk?'walk':'idle',i%2?'shock':'focus',['#725b46','#536454','#665d66','#89705a'][i%4],{hat:'bowler',legs:walk?[g.left.x-g.hipX,g.left.y,g.right.x-g.hipX,g.right.y]:null,shoulder:g.shoulderRoll}));}
 return out;}

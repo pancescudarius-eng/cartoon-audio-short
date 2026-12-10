@@ -51,3 +51,6 @@ V5 contact sheet and eight sampled chase frames: continuous terrain and readable
 
 ## V7 delivery candidate
 V6 full contact sheet and eight chase sample frames inspected: terrain continuous and front-lit, rider and car tracking readable. V7 tightens village framing, raises wide reveal composition and makes the last shot land on the bicycle. Adds procedural grass blades and subtle road variation. Full render candidate; inspect actual assembled clip before release. Retain original narration and captions.
+
+## V8 full-render review
+V7 full artifact inspected at 2-second intervals and chase/catch at 0.5-second intervals. Ground is continuous; catch framing still cuts off cyclist and car because camera keys interpolate moving positions twice. Replace with per-frame bounds camera and include officer in bicycle payoff. Preview before another full render.
