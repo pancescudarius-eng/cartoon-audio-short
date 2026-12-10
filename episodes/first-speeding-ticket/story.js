@@ -18,10 +18,10 @@ case'driver':x=0+12*u;v=2.7;break;
 case'reaction':x=12+9*u;v=2.1;bx=11;break;
 case'bike':x=21+7*u;v=1.7;bx=11+10*u*u;bv=4.8*u;break;
 case'chase':x=28+17*u;v=3;bx=21+22*u;bv=3.9;break;
-case'catch':x=45+5*(2*u-u*u);bx=43+5.2*(2*u-u*u);v=2.4*(1-u);bv=3.3*(1-u);break;
-case'fine':x=50;bx=48.2;break;
+case'catch':x=45+5*(2*u-u*u);bx=43+4.3*(2*u-u*u);v=2.4*(1-u);bv=3.3*(1-u);break;
+case'fine':x=50;bx=47.3;break;
 case'change':x=50+18*u;v=3;bx=50;break;
-default:x=50;bx=48.2;break;
+default:x=50;bx=47.3;break;
 }return{s,t,u,x,bx,v,bv};}
 const K=(pos,look,fov=43,roll=0)=>({pos,look,fov,roll});
 export function camAt(f){const w=worldAt(f),{s,x,bx,u}=w;let a,b;
@@ -32,11 +32,11 @@ case'limit':a=K([-2.8,2.1,5.4],[-3,1.45,-2.5],36);b=K([-2.4,2,4.8],[-3,1.45,-2.5
 case'flag':a=K([x+1.4,2.5,8.5],[x+1.1,1.22,0],44);b=K([x+1.1,2.4,8.2],[x+1.1,1.22,0],44);break;
 case'driver':a=K([x+1.6,1.9,4.5],[x,1.22,0],38);b=K([x+.7,2.1,5.3],[x,1.2,0],41);break;
 case'reaction':a=K([11.8,1.9,4.2],[11,1.1,1.9],37);b=K([11.4,1.9,3.7],[11,1.3,1.9],34);break;
-case'bike':a=K([bx+.9,2.1,6.5],[bx,1.1,1.48],44);b=K([bx+.4,2.2,6.2],[bx,1.1,1.48],44);break;
+case'bike':a=K([bx+.9,2.1,6.5],[bx,.85,1.48],44);b=K([bx+.4,2.2,6.2],[bx,.85,1.48],44);break;
 case'chase':{
  // Two motivated side-tracking shots, then reveal both vehicles only when they fit.
- if(u<.43){const k=u/.43;return K([bx+.55-.25*k,2.05,6.1],[bx+.12,1.05,1.48],44);}
- if(u<.77){const k=(u-.43)/.34;return K([x+.65-.3*k,2.35,7.8],[x,1.13,0],44);}
+ if(u<.43){const k=u/.43;return K([bx+.55-.25*k,2.05,6.1],[bx+.12,.78,1.48],44);}
+ if(u<.77){const k=(u-.43)/.34;return K([x+.65-.3*k,2.35,7.8],[x,.83,0],44);}
  const center=(x+bx)/2,dist=Math.abs(x-bx)+2.9;
  const z= Math.max(8.5,dist/(2*Math.tan(44*Math.PI/360)*.5625*.86));
  return K([center+.18,2.35,z+.75],[center,1.35,.75],44);
@@ -48,7 +48,8 @@ default:a=K([51.4,2.6,6.4],[50,.95,.8],44);b=K([50.5,2.3,5.7],[50,1.05,.8],41);
 }
 const c=camFromKeys([{f:s.a,...a},{f:s.b,...b}],f,{creep:.0001});
 const q=(f-s.a)/30;const punch=Math.floor(q/1.8)%2;
-if(punch && !['hook','catch','fine','payoff','village','flag','bike'].includes(s.id)){c.fov*=.94;}
+// Continuous lens motion only; no arbitrary mid-shot jumps.
+if(s.id==='driver')c.fov*=1-.025*Math.sin(Math.PI*u);
 return c;}
 export const dofAt=f=>{const c=camAt(f);return{focus:focusDistance(c.pos,c.look),cinf:1.6,near:1}};
 function actor(f,seed,x,y,z,sz,pose,mood,shirt,extra={}){const a=idle(f,seed),o={seed,pose,mood,shirt,helmet:false,blink:blinkAt(f,seed),head:q(a.headTilt*.008,3),gaze:.2,gesture:q(Math.sin(f*.14),2),...extra};return{key:JSON.stringify(o),draw:p=>drawWorker(p,o),x,y,z,s:sz,blob:y<.2,roll:a.tilt*.001,...(['drive','cycle'].includes(pose)?{fixedYaw:0}: {})};}

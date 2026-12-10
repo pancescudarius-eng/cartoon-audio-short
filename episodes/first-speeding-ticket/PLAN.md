@@ -45,3 +45,6 @@ V3 contact sheet and eight chase frames inspected: no lower void, tracking impro
 
 ## V5 visual review
 V4 contact sheet and eight chase frames inspected. Chase framing substantially improved; catch vehicles still overlap and flag beat lacks a clear visible flag. V5 preserves separation through braking, widens flag and bicycle framing, moves flag in front of actor, varies shop signage and adds street trees. Preview only.
+
+## V6 visual QA
+V5 contact sheet and eight sampled chase frames: continuous terrain and readable light, but captions cross wheels, catch staging crowds vehicles, arbitrary lens punches interrupt continuity, and standing faces remain flat. Lower camera aim for chase/bike to reserve caption space, increase stopping separation, remove arbitrary lens jumps, shade standing faces and seated coats. Preview required before full render.
