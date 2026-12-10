@@ -39,3 +39,6 @@ Fix observed foreground void (continuous textured foundation), front-lit facades
 
 ## V3 framing correction
 V2 contact and sampled chase frames inspected: ground void eliminated, but cyclist clipped in moving chase and officer overlaps bicycle in fine scene. V3 alternates tracking close-ups of each vehicle and computes wide reveal distance from actual separation. Park bicycle behind car in stopped scenes. Add small road surface detail. Preview only until visual QA passes.
+
+## V4 review
+V3 contact sheet and eight chase frames inspected: no lower void, tracking improved, but close tracking still clips wheels and wide reveal has excessive foreground. Widen close shots, reframe reveal and catch, vary facades and add subtle face shading. Preview only.

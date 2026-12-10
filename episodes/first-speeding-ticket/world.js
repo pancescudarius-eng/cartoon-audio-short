@@ -42,7 +42,12 @@ b(root,x,-.25,-8,6,.4,9,lawn);
 for(let j=0;j<3;j++){const xx=x-2+j*2;b(root,xx,.08,-4.05,.48,.1,.36,stone);}
 
 const h=4.7+rand()*1.8,d=4.4;
-b(root,x,h/2,-6.8,5.65,h,d,i%3===0?stone:brick);
+const facade=i%5===0?mat('#c4b79b'):i%5===2?mat('#aeb5a1'):i%3===0?stone:brick;
+b(root,x,h/2,-6.8,5.65,h,d,facade);
+b(root,x,.28,-4.53,5.65,.46,.12,stone);
+if(i%2===0){b(root,x,2.65,-4.52,5.7,.11,.14,white);for(const xx of [x-2.65,x+2.65])b(root,xx,h/2,-4.48,.17,h,.15,stone);}
+if(i%5===1){for(let j=0;j<5;j++)b(root,x-2.35+j*1.17,h-.34,-4.44,.14,.54,.19,wood);}
+
 const pitch=.48,span=2.48,sl=Math.hypot(span,span*Math.tan(pitch));
 for(const side of [-1,1]){const rr=b(root,x,h+span*Math.tan(pitch)*.5,-6.8+side*span*.5,5.95,.13,sl,roof);rr.rotation.x=side*pitch;}
 for(let k=0;k<8;k++){let zz=-6.8+(k-3.5)*.61;let yy=h+(span-Math.abs(zz+6.8))*Math.tan(pitch);b(root,x,yy+.075,zz,5.97,.055,.045,roof);}
