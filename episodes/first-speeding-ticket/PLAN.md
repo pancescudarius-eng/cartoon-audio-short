@@ -60,3 +60,7 @@ V8 contact sheet and eight chase frames inspected. Catch vehicles fit, but a con
 
 ## V10 preview
 Address V9 review: break repeated terraces with garden gaps, stone walls and shrubs, add door panels and shutters, raise wide chase and catch composition without changing fit distance. Preview required; character depth and physical contact still need review. No audio changes.
+
+
+## V11 full candidate
+V11 preview run 48651749928: inspected 36 stills and eight chase samples; continuous ground, readable captions, seated cyclist and vehicle framing acceptable for full-motion candidate. Directional face and garment shading improved; still a stylized 2.5D reconstruction, not reference-identical. Full render for complete motion, transitions and audio QA; not a release approval. Retain the original narration and 1510-frame timing.
