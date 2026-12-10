@@ -153,7 +153,7 @@ function updateRig(a,o,r){const {g,torso,pelvis,neck,head,eye,mouth,arms,legs,bu
  if(cycle)hand=V(.63,1.02-.1625,cz+sign*.25);
  else if(drive)hand=V(.40,1.58-.5375,cz+sign*.13);
  else if(o.pose==='point'&&sign===1)hand=V(.43,1.09,.025);
- else if(o.pose==='wave'&&sign===-1)hand=V(-.33,1.24+.025*(o.gesture||0),.03);
+ else if(o.pose==='wave'&&sign===1)hand=V(.28/.87,1.24,.33/.87);
  else if(o.pose==='walk')hand=V(sign*.19,.68+sign*.10*(o.shoulder||0),.04);
  else hand=V(sign*.21,.65,.02);
  const elbow=bend(sh,hand,.29,.29,seated?V(0,-1,0):V(sign,.0,.15)),A=arms[i];connect(A.a,sh,elbow);connect(A.b,elbow,hand);A.joint.position.copy(elbow);A.hand.position.copy(hand);

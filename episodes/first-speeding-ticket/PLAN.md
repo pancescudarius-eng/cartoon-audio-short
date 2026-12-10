@@ -68,3 +68,6 @@ V11 preview run 48651749928: inspected 36 stills and eight chase samples; contin
 
 ## V12 3D cast and catch reframe
 Full V11 checked: 1510 frames, continuous ground, readable captions, but cast still flat and catch foreground empty. Recover original 50.376 s MP3 from Library and test mux at 50.333 s without stretching narration. New shared 3D mesh cast, articulated joints, crank-phase pedal targets, handlebar targets, head/hat volume, cast shadows and angled chase/catch coverage. Preview only; inspect before full render.
+
+## V13 framing and prop contact
+V12 preview run 48671086752: inspected contact sheet and eight chase samples. Real 3D cast is visible; no lower void, seated rider has visible pedal and handlebar contact. Last angled chase frame crops carriage nose; wide foreground verge distracts. Lower camera, reserve carriage margins and align flag grip with pole. Preview only, no duplicate full. Original audio recovered in Library.

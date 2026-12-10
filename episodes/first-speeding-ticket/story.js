@@ -39,9 +39,10 @@ case'chase':{
  if(u<.77){const k=(u-.43)/.34;return K([x+.65-.3*k,2.35,7.8],[x,.83,0],44);}
  const center=(x+bx)/2,dist=Math.abs(x-bx)+2.9;
  const z= Math.max(8.5,dist/(2*Math.tan(44*Math.PI/360)*.5625*.86));
- return K([center+z*.44,2.05,z*.79+.75],[center,1.35,.75],44);
+ // Lower eye-line keeps the foreground verge out of frame; reserve margin for the nearer car.
+ return K([center+z*.25,1.48,z+.95],[center+.28,1.32,.75],46);
  }
-case'catch':{const left=bx-.99,right=x+1.55,center=(left+right)/2; if(u<.48)return K([bx+.7,1.9,6.8],[bx+.20,1.02,1.48],44);const z=Math.max(10.2,(right-left+.65)/(2*Math.tan(44*Math.PI/360)*.5625*.93)+1.48);return K([center+z*.42,2.05,z*.81],[center,1.35,.75],44);}
+case'catch':{const left=bx-.99,right=x+1.55,center=(left+right)/2; if(u<.48)return K([bx+.7,1.9,6.8],[bx+.20,1.02,1.48],44);const z=Math.max(10.2,(right-left+.65)/(2*Math.tan(44*Math.PI/360)*.5625*.93)+1.48);return K([center+z*.25,1.48,z+.40],[center+.15,1.30,.75],45);}
 case'fine':a=K([51.1,2.2,6.9],[50.65,1.2,1.0],42);b=K([51.4,2.05,6.5],[50.95,1.25,1.2],40);break;
 case'change':a=K([x+3,3.4,8],[x,1.1,0],44);b=K([60,2.7,6],[58,1.4,-2.5],39);break;
 default:{
