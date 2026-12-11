@@ -52,5 +52,8 @@ s=s.replace('c.rgb = mix(c.rgb, inkCol, edge * 0.40);','c.rgb = mix(c.rgb, inkCo
 s=s.replace('sun.shadow.mapSize.set(2048, 2048)','sun.shadow.mapSize.set(3072, 3072)')
 s=s.replace('sun.shadow.radius = 5.5','sun.shadow.radius = 3.2')
 s=s.replace('Math.atan2(cam.position.x - a.x, cam.position.z - a.z) + (a.yaw || 0)','a.fixedYaw ?? (Math.atan2(cam.position.x - a.x, cam.position.z - a.z) + (a.yaw || 0))')
+# V14: disable optical blur, retain clear signage and soft daylight shadows.
+s=s.replace('dofU.cinf.value = D.cinf;', 'dofU.cinf.value = 0;')
+s=s.replace('sun.shadow.radius = 3.2','sun.shadow.radius = 2.8')
 main.write_text(s)
 shutil.copyfile(here/'words.js',p/'web'/'words.js')

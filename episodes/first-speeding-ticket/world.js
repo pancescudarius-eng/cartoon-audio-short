@@ -26,7 +26,7 @@ const lawnMap=texture('#657646','dirt'),lc=lawnMap.image.getContext('2d');
 for(let i=0;i<10000;i++){lc.strokeStyle=['#687943','#7a894f','#4f653b','#8e9255'][i%4];const x=rand()*512,y=rand()*512;lc.lineWidth=.6+rand();lc.beginPath();lc.moveTo(x,y);lc.lineTo(x+(rand()-.5)*5,y-2-rand()*5);lc.stroke();}lawnMap.needsUpdate=true;
 const lawn=new THREE.MeshStandardMaterial({map:lawnMap,bumpMap:lawnMap,bumpScale:.035,roughness:1});
 function beam(p,a,c,r,m){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...c),d=B.clone().sub(A),o=mesh(p,new THREE.CylinderGeometry(r,r,d.length(),8),m,...A.add(B).multiplyScalar(.5).toArray());o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o;}
-function panel(p,x,y,z,w,h,label){const cv=document.createElement('canvas');cv.width=512;cv.height=256;let g=cv.getContext('2d');g.fillStyle='#eee4cb';g.fillRect(0,0,512,256);g.strokeStyle='#30332c';g.lineWidth=15;g.strokeRect(12,12,488,232);g.fillStyle='#292e29';g.font='bold 54px Georgia';g.textAlign='center';label.split('|').forEach((l,i)=>g.fillText(l,256,95+i*75));let t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return mesh(p,new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,roughness:.8,side:THREE.DoubleSide}),x,y,z);}
+function panel(p,x,y,z,w,h,label){const cv=document.createElement('canvas');cv.width=1024;cv.height=512;const g=cv.getContext('2d');g.fillStyle='#f5e4bd';g.fillRect(0,0,1024,512);g.strokeStyle='#372c20';g.lineWidth=20;g.strokeRect(16,16,992,480);g.fillStyle='#251d17';g.textAlign='center';g.textBaseline='middle';const lines=label.split('|');for(let i=0;i<lines.length;i++){let size=lines.length===1?290:200;g.font='bold '+size+'px Georgia';while(g.measureText(lines[i]).width>920&&size>48){size-=4;g.font='bold '+size+'px Georgia';}g.fillText(lines[i],512,lines.length===1?256:144+i*224);}const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=16;return mesh(p,new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,roughness:.8,side:THREE.DoubleSide}),x,y,z);}
 // Continuous ground under every camera ray, no exposed sky below the sidewalk.
 const groundGeo=new THREE.PlaneGeometry(260,160);
 groundGeo.rotateX(-Math.PI/2);
@@ -63,7 +63,7 @@ for(const wx of [-1.52,1.52])for(const wy of [1.55,3.6]){b(root,x+wx,wy,-4.53,1.
 b(root,x,.99,-4.47,.85,1.98,.17,wood);
 if(i%2===1){for(const yy of [.48,1.32])b(root,x,yy,-4.36,.63,.54,.045,leather);mesh(root,new THREE.SphereGeometry(.045,12,8),brass,x+.29,1.02,-4.29);}
 if(i%4===2){for(const xx of [x-1.52,x+1.52]){b(root,xx-.67,3.6,-4.33,.25,1.25,.12,wood);b(root,xx+.67,3.6,-4.33,.25,1.25,.12,wood);}}b(root,x,.05,-4.17,1.1,.16,.65,stone);
-if(i%3===0){panel(root,x,2.67,-4.25,2.9,.55,['BAKERY','GENERAL STORE','TEA ROOMS'][((i+30)/3)%3]);const awning=b(root,x,2.24,-3.96,2.9,.075,.92,mat(i%2?'#8f5242':'#69784e'));awning.rotation.x=.18;
+if(i%3===0){panel(root,x,2.67,-4.25,3.75,.84,['BAKERY','GROCERY','TEA ROOM'][((i+30)/3)%3]);const awning=b(root,x,2.24,-3.96,2.9,.075,.92,mat(i%2?'#8f5242':'#69784e'));awning.rotation.x=.18;
 for(let j=0;j<3;j++){b(root,x-1+j*.82,.23,-4.03,.60,.44,.47,wood);b(root,x-1+j*.82,.47,-4.03,.63,.055,.50,iron);}}
 else {for(const xx of [x-1.6,x+1.6]){b(root,xx,.82,-4.22,1.15,.20,.31,wood);for(let k=0;k<4;k++){const o=mesh(root,new THREE.IcosahedronGeometry(.20,1),mat(k%2?'#637b40':'#49683e'),xx-.36+k*.24,1.04,-4.19);o.scale.set(1,1.3,1);}}}
 
@@ -101,8 +101,10 @@ const bike=group(root,'safety bicycle'),bw=[wheel(bike,-.62,.37,0,.35),wheel(bik
 for(const [a,c] of [[[-.62,.37,0],[-.17,.82,0]],[[-.17,.82,0],[.40,.76,0]],[[.40,.76,0],[.62,.37,0]],[[.40,.76,0],[0,.39,0]],[[0,.39,0],[-.62,.37,0]],[[0,.39,0],[-.17,.82,0]]])beam(bike,a,c,.025,iron);
 beam(bike,[.40,.76,0],[.46,1.02,0],.022,iron);beam(bike,[.46,1.02,-.25],[.46,1.02,.25],.023,iron);b(bike,-.17,.86,0,.28,.08,.20,leather);
 const crank=group(bike,'pedal crank');crank.position.set(0,.39,0);beam(crank,[-.14,0,.12],[.14,0,-.12],.016,iron);b(crank,.14,0,-.14,.11,.035,.15,iron);b(crank,-.14,0,.14,.11,.035,.15,iron);
-beam(root,[-3,0,-2.5],[-3,1.75,-2.5],.05,wood);panel(root,-3,1.65,-2.43,1.25,.84,'SPEED LIMIT|2 MPH');
-beam(root,[58,0,-2.5],[58,1.75,-2.5],.05,wood);panel(root,58,1.65,-2.43,1.4,.84,'NEW LIMIT|14 MPH');
+beam(root,[-3,0,-2.5],[-3,1.75,-2.5],.05,wood);panel(root,-3,1.65,-2.43,1.45,.98,'SPEED LIMIT|2 MPH');
+beam(root,[58,0,-2.5],[58,1.75,-2.5],.05,wood);panel(root,58,1.65,-2.43,1.55,.98,'NEW LIMIT|14 MPH');
+const fineTicket=group(root,'illustrative speeding fine');panel(fineTicket,0,.13,.025,.40,.29,'FINE|1 SHILLING');b(fineTicket,0,.13,0,.42,.31,.035,white);
+const bell=mesh(bike,new THREE.SphereGeometry(.052,20,12),brass,.46,1.075,.20);bell.scale.y=.68;beam(bike,[.46,1.02,.20],[.46,1.055,.20],.021,iron);
 const flag=group(root,'red warning flag');beam(flag,[0,0,0],[0,2.05,0],.018,wood);const clothGeo=new THREE.PlaneGeometry(.68,.46,18,8);const cloth=mesh(flag,clothGeo,mat('#9f2d25'),.34,1.79,0);cloth.material.side=THREE.DoubleSide;const original=clothGeo.attributes.position.array.slice();
 const dust=[];let dm=new THREE.MeshStandardMaterial({color:'#ad9b7c',transparent:true,opacity:.18,depthWrite:false});for(let i=0;i<28;i++){let o=mesh(root,new THREE.IcosahedronGeometry(.12,1),dm);o.castShadow=false;dust.push(o);}
 
@@ -134,25 +136,26 @@ function makeRig(o){const g=group(root,'3D actor '+o.seed), coat=mat(o.shirt||'#
  const buttons=Array.from({length:3},()=>ball(g,brass,0,0,0,.013,.013,.013));const collar=ball(g,trim3,0,0,0,.061,.038,.058);
  return {g,torso,pelvis,neck,head,eye,mouth,arms,legs,buttons,collar};}
 function updateRig(a,o,r){const {g,torso,pelvis,neck,head,eye,mouth,arms,legs,buttons,collar}=r;g.visible=true;g.position.set(a.x,a.y,a.z);g.scale.setScalar(a.s);g.rotation.y=0;
- const cycle=o.pose==='cycle',drive=o.pose==='drive',seated=cycle||drive,cz=cycle?-.13:drive?-.12:0;
- const hip=seated?V(0,cycle?.755:.70,cz):V(0,.565,0);
- const shoulder=seated?V(cycle?.12:.056,1.075,cz):V(0,1.065,0);
- const hp=seated?V(cycle?.157:.088,1.365,cz):V(0,1.37,0);
+ const cycle=o.pose==='cycle',drive=o.pose==='drive',seated=cycle||drive,cz=cycle?-.13:drive?-.12:0;const mount=cycle?(o.mount??1):1;if(cycle)g.position.z+=.52*(1-mount);
+ const hip=seated?V(0,cycle?.755-.14*(1-mount):.70,cz):V(0,.565,0);
+ const shoulder=seated?V(cycle?.12:.056,1.075-.12*(1-mount),cz):V(0,1.065,0);
+ const hp=seated?V(cycle?.157:.088,1.365-.12*(1-mount),cz):V(0,1.37,0);
  connect(torso,hip,shoulder);pelvis.position.copy(hip);connect(neck,shoulder,hp.clone().add(V(0,-.21,0)));
- head.position.copy(hp);head.rotation.set(0,seated?1.12:0,(o.head||0)*.6);for(const e of eye)e.scale.y=o.blink>.5?.005:.034;mouth.scale.y=o.mood==='shock'?.025:.009;
+ head.position.copy(hp);head.rotation.set(0,(seated?1.12:0)+(o.lookYaw||0),(o.head||0)*.6);for(const e of eye)e.scale.y=o.blink>.5?.005:.034;mouth.scale.y=(o.mood==='shock'||o.expression==='shock')?.025:.009;
  const forward=seated?V(1,0,0):V(0,0,1);
  for(let i=0;i<3;i++){buttons[i].position.copy(hip).lerp(shoulder,.28+i*.19).addScaledVector(forward,.116);}
  collar.position.copy(shoulder).addScaledVector(forward,.095);
  for(let i=0;i<2;i++){const sign=i===0?1:-1;let h=hip.clone().add(seated?V(0,0,sign*.085):V(sign*.081,0,0)),foot,hand;
- if(cycle){const angle=(o.phase||0)+(sign===1?Math.PI:0);foot=V(.17+.14*Math.cos(angle),.39+.14*Math.sin(angle)-.1625+.035,cz+sign*.14);}
+ if(cycle){const angle=(o.phase||0)+(sign===1?Math.PI:0);foot=V(.17+.14*Math.cos(angle),.39+.14*Math.sin(angle)-.1625+.035,cz+sign*.14-.52*(1-mount));if(sign===1)foot.lerp(V(-.06,.04-.1625,.12),1-mount);}
  else if(drive)foot=V(.40,.27,cz+sign*.18);
  else {const step=o.legs?o.legs.slice(i*2,i*2+2):[0,0];foot=V(sign*.09+(step[0]||0)*.5,.04+Math.max(0,step[1]||0)*.88,0);}
  const knee=bend(h,foot,seated?.35:.285,seated?.35:.285,seated?V(1,0,0):V(sign*.25,0,1));
  const L=legs[i];connect(L.a,h,knee);connect(L.b,knee,foot);L.joint.position.copy(knee);L.foot.position.copy(foot).add(seated?V(.025,0,0):V(0,0,.031));L.foot.rotation.y=seated?0:Math.PI/2;
  const sh=shoulder.clone().add(seated?V(0,-.015,sign*.105):V(sign*.125,-.025,0));
- if(cycle)hand=V(.63,1.02-.1625,cz+sign*.25);
+ if(cycle)hand=V(.63,1.02-.1625,cz+sign*.25-.52*(1-mount));
  else if(drive)hand=V(.40,1.58-.5375,cz+sign*.13);
  else if(o.pose==='point'&&sign===1)hand=V(.43,1.09,.025);
+ else if(o.pose==='reach'&&sign===1)hand=V(.26,.86,-.42);
  else if(o.pose==='wave'&&sign===1)hand=V(.28/.87,1.24,.33/.87);
  else if(o.pose==='walk')hand=V(sign*.19,.68+sign*.10*(o.shoulder||0),.04);
  else hand=V(sign*.21,.65,.02);
@@ -160,7 +163,7 @@ function updateRig(a,o,r){const {g,torso,pelvis,neck,head,eye,mouth,arms,legs,bu
  }}
 function updateCast(f){for(const r of rigPool.values())r.g.visible=false;for(const a of castAt(f)){const o=JSON.parse(a.key);let r=rigPool.get(o.seed);if(!r){r=makeRig(o);rigPool.set(o.seed,r);}updateRig(a,o,r);}}
 
-function update(S,f){updateCast(f);const {s,x,bx,v,bv,t}=worldAt(f);car.position.set(x,0,0);body.position.y=Math.min(1,v)*.012*Math.sin(x*10);body.rotation.x=Math.min(1,v)*.009*Math.sin(x*7);body.rotation.z=Math.min(1,v)*.006*Math.sin(x*11);for(const w of cw)w.o.rotation.z=wheelAngle(x,w.r);
+function update(S,f){updateCast(f);const {s,x,bx,v,bv,t}=worldAt(f);fineTicket.visible=s.id==='fine';fineTicket.position.set(51.78,1.09,2.215);bell.rotation.z=s.id==='chase'&&t>32.64?.08*Math.sin(t*35):0;car.position.set(x,0,0);body.position.y=Math.min(1,v)*.012*Math.sin(x*10);body.rotation.x=Math.min(1,v)*.009*Math.sin(x*7);body.rotation.z=Math.min(1,v)*.006*Math.sin(x*11);for(const w of cw)w.o.rotation.z=wheelAngle(x,w.r);
 bike.position.set(bx,0,1.48);bike.visible=['hook','reaction','bike','chase','catch','fine','payoff'].includes(s.id);bike.rotation.x=.012*Math.sin(bx*3)*Math.min(1,bv);for(const w of bw)w.rotation.z=wheelAngle(bx,.35);crank.rotation.z=wheelAngle(bx,.55);
 flag.visible=s.id==='flag';flag.position.set(x+2.38,0,.48);const a=clothGeo.attributes.position;for(let i=0;i<a.count;i++){a.setZ(i,.085*Math.sin(original[3*i]*10-t*6)*(original[3*i]+.34));}a.needsUpdate=true;clothGeo.computeVertexNormals();
 for(const g of trees)g.rotation.z=.008*windAt(g.position.x,g.position.z,t,4);

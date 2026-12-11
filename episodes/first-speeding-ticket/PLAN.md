@@ -75,3 +75,7 @@ V12 preview run 48671086752: inspected contact sheet and eight chase samples. Re
 
 ## V13 export requested
 User explicitly requests export now despite remaining foreground composition concern. Render full once; retain locked narration, 1510 frames, 1080x1920, 30 fps. Mux recovered original audio and perform technical QA before delivery.
+
+
+## V14 user feedback: audio, signs, depth, daylight, pace
+User requests remove unpleasant background audio, larger legible shop signage, no defocused backgrounds, brighter cinematic daylight inspired by Ricks Clips, a meaningful change at least every ~2 seconds, more entertaining staging. Keep original words, captions at 71%, 1510 frames and 1080x1920. Use the clean original voice-only Library file `ElevenLabs_audio_elevenlabs-v4_A man got a spe_2026-12-09T21_27_59.mp3` (file_000000007b78820a8afd3324f7ca131e), not the mixed MP3. Remove all background sound by default, normalize dialogue with FFmpeg without stretching. New 32 word-anchored camera beats, close-up signage, mount action, bell, illustrated fine notice, officer head turns; no DOF blur. Preview gate then full only after actual visual review. Sign and fine notice are artistic reconstructions. References and operational QA in V14-SKILL.md. Do not claim exact visual match or that a successful CI proves quality.
