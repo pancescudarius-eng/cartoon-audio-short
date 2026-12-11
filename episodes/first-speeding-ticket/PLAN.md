@@ -83,3 +83,7 @@ User requests remove unpleasant background audio, larger legible shop signage, n
 
 ## V15 preview corrections
 V14 contact sheet and eight chase samples inspected. Signage larger and sharp, rider contact visible, flag and fine notice visible. Catch/payoff wide frames still have excess green foreground and car-side shot crops vehicle. Reframe wide shots toward lower aim, widen car side and hook, widen final bicycle. Preview only; inspect before full. No claim of exact reference match.
+
+
+## V16 preview
+V15 contact and eight chase frames inspected: sharp readable signs, visible pedal/handlebar contact, but catch and payoff still show excessive grass; previous downward aim worsened composition. Raise aim instead, retain wide vehicle fit. Move legal-sign insert cameras behind the vehicle lane to avoid occlusion. Preview required before full export.
