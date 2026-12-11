@@ -99,3 +99,7 @@ V16 full artifact 16487727155 inspected at all 32 beat midpoints and +/-1 frame 
 
 ## V18 preview
 V17 contact sheet and eight chase samples inspected. Sign text fits but moving carriage occludes both legal-sign inserts; final officer stands at right edge. Move sign cameras inside sidewalk side of vehicle lane with wider lens, center final shot on stopped officer/bicycle area. Preview before full. Catch remains wide, terrain continuous. No final approval.
+
+
+## V18 full-motion QA candidate
+Preview run 48726499045 artifact 16493726072 inspected: contact sheet and eight chase frames. Both legal signs now fully legible and unobstructed in sampled inserts; final officer centered, rider grip and pedal contact visible, flag and fine visible. Catch wide still has excess green foreground; assess at full resolution and across cuts. Full render for QA, not release approval. Preserve original isolated narration and timing.
