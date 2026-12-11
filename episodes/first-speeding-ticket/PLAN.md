@@ -95,3 +95,7 @@ Preview run 48704458124 inspected: contact sheet and eight chase frames. Sharp s
 
 ## V17 full-render corrections
 V16 full artifact 16487727155 inspected at all 32 beat midpoints and +/-1 frame around each cut. Legal signs visibly crop text; final bicycle crops rider; wide catch still has excess foreground. Widen legal sign inserts and final bike framing, raise catch aim. Preview before full. No final approval yet.
+
+
+## V18 preview
+V17 contact sheet and eight chase samples inspected. Sign text fits but moving carriage occludes both legal-sign inserts; final officer stands at right edge. Move sign cameras inside sidewalk side of vehicle lane with wider lens, center final shot on stopped officer/bicycle area. Preview before full. Catch remains wide, terrain continuous. No final approval.

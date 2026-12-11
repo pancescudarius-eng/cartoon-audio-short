@@ -83,8 +83,8 @@ export function camAt(f){
  case'village':return K([x+3.1,3.1,9.3-p],[x,1.76,-.55],44);
  case'shop':return K([.8-p,2.8,4.8],[0,2.5,-4.25],43);
  case'carSide':return K([x+.45,1.83,8.2-p],[x,1.07,0],43);
- case'limit':return K([-2.95,1.78,1.35-p],[-3,1.65,-2.43],48);
- case'limitDetail':return K([-3.05,1.76,1.05-p],[-3,1.65,-2.43],52);
+ case'limit':return K([-2.95,1.78,-.65-p],[-3,1.65,-2.43],82);
+ case'limitDetail':return K([-3.05,1.76,-.65-p],[-3,1.65,-2.43],82);
  case'flagWide':return K([x+1.6,1.95,8.5-p],[x+1.05,1.13,.1],44);
  case'flagWalk':return K([x+2.9,1.75,4.6-p],[x+2.1,1.1,.20],42);
  case'flagDetail':return K([x+2.8,1.87,3.7-p],[x+2.55,1.52,.40],37);
@@ -102,10 +102,10 @@ export function camAt(f){
  case'ticket':return K([52.10,1.42,4.3-p],[51.78,1.19,2.18],33);
  case'fineReaction':return K([50.2,1.89,4.85-p],[49.70,1.75,.12],40);
  case'changeRoad':return K([x+2.3,2.25,7.9-p],[x,1.05,0],43);
- case'newLimit':return K([58.05,1.78,1.35-p],[58,1.65,-2.43],50);
- case'newLimitDetail':return K([58.05,1.76,1.05-p],[58,1.65,-2.43],54);
+ case'newLimit':return K([58.05,1.78,-.65-p],[58,1.65,-2.43],82);
+ case'newLimitDetail':return K([58.05,1.76,-.65-p],[58,1.65,-2.43],82);
  case'payoffPair':return K([49.5,2.0,10.5-p],[48.9,1.65,.75],44);
- case'payoffBike':return K([bx+.25,1.75,7.8-p],[bx+.05,1.15,1.48],48);
+ case'payoffBike':return K([48.3,1.75,8.0-p],[48.3,1.15,1.65],48);
  default:return baseCamAt(f);
  }}
 // User requests fully sharp environment. Disable depth-of-field blur.
