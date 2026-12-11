@@ -77,12 +77,12 @@ export function camAt(f){
  const {t,s,x,bx}=worldAt(f),e=editorial.find(v=>t>=v[0]&&t<v[1])||editorial.at(-1);
  const k=smooth(clamp((t-e[0])/(e[1]-e[0]))),p=.20*(1-k);
  switch(e[2]){
- case'hookPair':return K([x+1.7,1.95,8.5-p],[x-.85,1.08,.64],44);
+ case'hookPair':return K([x+1.2,1.95,10.2-p],[x-.85,1.08,.64],44);
  case'carFront':return K([x+2.6,1.88,6.2-p],[x+.28,1.20,.04],42);
  case'wheel':return K([x+1.7,1.18,4.8-p],[x+.65,.66,.48],36);
  case'village':return K([x+3.1,3.1,9.3-p],[x,1.76,-.55],44);
  case'shop':return K([.8-p,2.8,4.8],[0,2.5,-4.25],43);
- case'carSide':return K([x+.45,1.83,6.9-p],[x,1.07,0],43);
+ case'carSide':return K([x+.45,1.83,8.2-p],[x,1.07,0],43);
  case'limit':return K([-2.6,1.88,2.5-p],[-3,1.62,-2.43],35);
  case'limitDetail':return K([-3.05,1.83,1.5-p],[-3,1.65,-2.43],38);
  case'flagWide':return K([x+1.6,1.95,8.5-p],[x+1.05,1.13,.1],44);
@@ -97,15 +97,15 @@ export function camAt(f){
  case'bikeRide':return K([bx+.45,1.87,6.9-p],[bx+.12,1.02,1.48],43);
  case'bell':return K([bx+.9,1.43,4.5-p],[bx+.46,1.12,1.65],34);
  case'chaseClose':return K([bx+.75,1.8,6.8-p],[bx+.17,1.02,1.48],44);
- case'catch':{const left=bx-.99,right=x+1.55,mid=(left+right)/2,z=Math.max(10.3,(right-left+.65)/(2*Math.tan(45*Math.PI/360)*.5625*.90)+1.4);return K([mid+z*.14,1.28,z+.4],[mid+.16,1.29,.75],45);}
+ case'catch':{const left=bx-.99,right=x+1.55,mid=(left+right)/2,z=Math.max(10.3,(right-left+.65)/(2*Math.tan(45*Math.PI/360)*.5625*.90)+1.4);return K([mid+z*.14,1.28,z+.4],[mid+.16,.65,.75],45);}
  case'fineWide':return K([51.1,1.93,6.9-p],[50.8,1.2,1.02],42);
  case'ticket':return K([52.10,1.42,4.3-p],[51.78,1.19,2.18],33);
  case'fineReaction':return K([50.2,1.89,4.85-p],[49.70,1.75,.12],40);
  case'changeRoad':return K([x+2.3,2.25,7.9-p],[x,1.05,0],43);
  case'newLimit':return K([58.8,1.85,2.7-p],[58,1.65,-2.43],38);
  case'newLimitDetail':return K([58.1,1.8,1.8-p],[58,1.65,-2.43],38);
- case'payoffPair':return K([48.8,1.55,10.5-p],[48.9,1.23,.75],44);
- case'payoffBike':return K([bx+.7,1.60,6.3-p],[bx+.18,.90,1.48],42);
+ case'payoffPair':return K([48.8,1.55,10.5-p],[48.9,.65,.75],44);
+ case'payoffBike':return K([bx+.7,1.60,6.3-p],[bx+.18,1.03,1.48],48);
  default:return baseCamAt(f);
  }}
 // User requests fully sharp environment. Disable depth-of-field blur.
