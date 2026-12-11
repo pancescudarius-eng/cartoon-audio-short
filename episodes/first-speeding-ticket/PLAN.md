@@ -91,3 +91,7 @@ V15 contact and eight chase frames inspected: sharp readable signs, visible peda
 
 ## V16 full-motion QA candidate
 Preview run 48704458124 inspected: contact sheet and eight chase frames. Sharp signage, continuous terrain, visible flag grip and rider contact, distinct fine insert. Wide catch retains excess foreground and legal sign inserts crop edges slightly; full-motion review required to assess continuity and legibility at native resolution. Approve full render for QA only, not final release. Preserve clean isolated narration and timing.
+
+
+## V17 full-render corrections
+V16 full artifact 16487727155 inspected at all 32 beat midpoints and +/-1 frame around each cut. Legal signs visibly crop text; final bicycle crops rider; wide catch still has excess foreground. Widen legal sign inserts and final bike framing, raise catch aim. Preview before full. No final approval yet.
