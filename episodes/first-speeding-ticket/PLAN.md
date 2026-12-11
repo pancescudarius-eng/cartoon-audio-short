@@ -87,3 +87,7 @@ V14 contact sheet and eight chase samples inspected. Signage larger and sharp, r
 
 ## V16 preview
 V15 contact and eight chase frames inspected: sharp readable signs, visible pedal/handlebar contact, but catch and payoff still show excessive grass; previous downward aim worsened composition. Raise aim instead, retain wide vehicle fit. Move legal-sign insert cameras behind the vehicle lane to avoid occlusion. Preview required before full export.
+
+
+## V16 full-motion QA candidate
+Preview run 48704458124 inspected: contact sheet and eight chase frames. Sharp signage, continuous terrain, visible flag grip and rider contact, distinct fine insert. Wide catch retains excess foreground and legal sign inserts crop edges slightly; full-motion review required to assess continuity and legibility at native resolution. Approve full render for QA only, not final release. Preserve clean isolated narration and timing.
