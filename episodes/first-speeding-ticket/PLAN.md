@@ -71,3 +71,7 @@ Full V11 checked: 1510 frames, continuous ground, readable captions, but cast st
 
 ## V13 framing and prop contact
 V12 preview run 48671086752: inspected contact sheet and eight chase samples. Real 3D cast is visible; no lower void, seated rider has visible pedal and handlebar contact. Last angled chase frame crops carriage nose; wide foreground verge distracts. Lower camera, reserve carriage margins and align flag grip with pole. Preview only, no duplicate full. Original audio recovered in Library.
+
+
+## V13 export requested
+User explicitly requests export now despite remaining foreground composition concern. Render full once; retain locked narration, 1510 frames, 1080x1920, 30 fps. Mux recovered original audio and perform technical QA before delivery.
