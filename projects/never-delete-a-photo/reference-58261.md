@@ -1,0 +1,7 @@
+# Reference 58261.mp4 — measured observations
+
+- Source: user-provided video, 576×1024, 30 fps, 155.43 s picture; stereo AAC audio 155.46 s. Unlike the prior reference, audio is active (mean -13.5 dBFS, peak 0 dBFS).
+- FFmpeg scene-change threshold 0.27, merging detections within 0.22 s: 75 candidate changes; median interval 1.73 s. This is a cut-detection proxy, not a manually verified shot count.
+- Visual observations from sampled frames: expressive R6-like blocky avatars, detailed wood floors, brick exteriors, dense crowds, overhead geometry, object inserts, player-height camera, and single-word centered white captions with a black stroke and occasional yellow emphasis. Avoid duplicating watermarks or creator overlays.
+- Audio: channels are highly correlated (r≈0.97). Simple L−R extraction attenuates centered narration but also loses centered instruments; it is not a clean music stem. Comparison with numbers-bgm.mp3 did not establish a reliable waveform match. Demucs code is present locally but pretrained weights and network access are missing. Exact voice/music identity remains unverified. Use authorized original music and an appropriate library narrator rather than claiming exact identity.
+- Aim for ~1.5–2 s visual changes, combine wider scene-establishing angles with short, readable prop inserts. Ensure camera continuity within location, expressions change on the spoken verb, and captions never cover a key interface.
